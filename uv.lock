@@ -459,11 +459,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "black", marker = "python_full_version >= '3.10' and extra == 'dev'", specifier = "==26.5.1" },
-    { name = "idna", specifier = ">=3.15,<3.16" },
+    { name = "idna", specifier = ">=3.15,<4" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.8" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3,<10" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5" },
-    { name = "requests", specifier = ">=2.34.0,<2.35.0" },
+    { name = "requests", specifier = ">=2.34.0,<3" },
     { name = "requests-mock", marker = "extra == 'dev'", specifier = ">=1.12" },
     { name = "types-requests", marker = "extra == 'dev'", specifier = ">=2.32" },
     { name = "urllib3", specifier = ">=2.8.0,<3" },
