@@ -13,10 +13,13 @@ class Settings(BaseSettings):
             zip(position_labels, list(lineup_slot_counts.values()))
         )
         roster_position_limits = data["rosterSettings"].get("positionLimits", {})
-        position_limit_labels = list(ROSTER_POSITION_MAP.values())
-        self.roster_position_limits = dict(
-            zip(position_limit_labels, list(roster_position_limits.values()))
-        )
+        # Look up each limit by its position ID rather than by order, since
+        # ESPN does not always return every ID or return them in order.
+        self.roster_position_limits = {
+            ROSTER_POSITION_MAP[int(position_id)]: limit
+            for position_id, limit in roster_position_limits.items()
+            if ROSTER_POSITION_MAP.get(int(position_id))
+        }
 
         for scoring_item in scoring_items:
             stat_id = scoring_item["statId"]
