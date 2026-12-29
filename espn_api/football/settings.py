@@ -8,10 +8,11 @@ class Settings(BaseSettings):
         self.scoring_format = []
         scoring_items = data["scoringSettings"].get("scoringItems", [])
         lineup_slot_counts = data["rosterSettings"].get("lineupSlotCounts", {})
-        position_labels = list(POSITION_MAP.values())[: len(lineup_slot_counts)]
-        self.position_slot_counts = dict(
-            zip(position_labels, list(lineup_slot_counts.values()))
-        )
+        self.position_slot_counts = {
+            POSITION_MAP[int(slot_id)]: count
+            for slot_id, count in lineup_slot_counts.items()
+            if int(slot_id) in POSITION_MAP
+        }
         roster_position_limits = data["rosterSettings"].get("positionLimits", {})
         # Look up each limit by its position ID rather than by order, since
         # ESPN does not always return every ID or return them in order.
