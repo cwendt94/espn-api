@@ -95,6 +95,22 @@ class LeagueTest(TestCase):
         self.assertEqual(len(league.teams), 10)
 
     @requests_mock.Mocker()
+    def test_refresh_keeps_football_settings(self, m):
+        self.mock_setUp(m)
+
+        league = League(self.league_id, self.season)
+        scoring_format = league.settings.scoring_format
+        position_slot_counts = league.settings.position_slot_counts
+        roster_position_limits = league.settings.roster_position_limits
+        self.assertTrue(scoring_format)
+        self.assertTrue(position_slot_counts)
+
+        league.refresh()
+        self.assertEqual(league.settings.scoring_format, scoring_format)
+        self.assertEqual(league.settings.position_slot_counts, position_slot_counts)
+        self.assertEqual(league.settings.roster_position_limits, roster_position_limits)
+
+    @requests_mock.Mocker()
     def test_load_roster_week(self, m):
         self.mock_setUp(m)
 
@@ -453,6 +469,23 @@ class LeagueTest(TestCase):
             third_pick.auction_repr(),
             "Team(Goin' HAM Newton), 13934, Antonio Brown, 0, False",
         )
+
+    @requests_mock.Mocker()
+    def test_refresh_draft_does_not_duplicate_picks(self, m):
+        self.mock_setUp(m)
+
+        league = League(self.league_id, self.season)
+        draft = [pick.auction_repr() for pick in league.draft]
+        self.assertTrue(draft)
+
+        league.refresh_draft()
+        self.assertEqual([pick.auction_repr() for pick in league.draft], draft)
+
+        league.refresh_draft(refresh_players=True, refresh_teams=True)
+        self.assertEqual([pick.auction_repr() for pick in league.draft], draft)
+        # picks point at the refreshed Team objects, not the replaced ones
+        for pick in league.draft:
+            self.assertIs(pick.team, league.get_team_data(pick.team.team_id))
 
     # TODO need to get data for most recent season
     # @requests_mock.Mocker()
