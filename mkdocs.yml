@@ -8,8 +8,10 @@ copyright: Copyright &copy; Christian Wendt. Released under the MIT License.
 
 theme:
   name: material
+  custom_dir: overrides
+  logo: assets/logo.svg
+  favicon: assets/favicon.png
   icon:
-    logo: material/trophy-outline
     repo: fontawesome/brands/github
   font:
     text: Inter
@@ -124,24 +126,24 @@ nav:
   - Guides:
       - Football:
           - football/index.md
-          - League: football/league.md
-          - Classes: football/models.md
+          - football/league.md
+          - football/models.md
       - Basketball:
           - basketball/index.md
-          - League: basketball/league.md
-          - Classes: basketball/models.md
+          - basketball/league.md
+          - basketball/models.md
       - Baseball:
           - baseball/index.md
-          - League: baseball/league.md
-          - Classes: baseball/models.md
+          - baseball/league.md
+          - baseball/models.md
       - Hockey:
           - hockey/index.md
-          - League: hockey/league.md
-          - Classes: hockey/models.md
+          - hockey/league.md
+          - hockey/models.md
       - WNBA:
           - wnba/index.md
-          - League: wnba/league.md
-          - Classes: wnba/models.md
+          - wnba/league.md
+          - wnba/models.md
   - API reference:
       - reference/index.md
       - Football: reference/football.md
