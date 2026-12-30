@@ -1,0 +1,91 @@
+site_name: espn-api
+site_description: Python wrapper for ESPN's fantasy sports API (football, basketball, baseball, hockey and WNBA)
+site_url: https://cwendt94.github.io/espn-api/
+repo_url: https://github.com/cwendt94/espn-api
+repo_name: cwendt94/espn-api
+edit_uri: edit/master/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            show_if_no_docstring: true
+            show_signature_annotations: true
+            separate_signature: true
+            members_order: source
+            heading_level: 2
+            filters: ["!^_"]
+            inherited_members: true
+            docstring_style: google
+
+nav:
+  - Home: index.md
+  - Football:
+      - football/index.md
+      - League Class: football/league.md
+      - Team Class: football/team.md
+      - Player Class: football/player.md
+      - Box Player Class: football/box-player.md
+      - Box Score Class: football/box-score.md
+      - Pick Class: football/pick.md
+      - Settings Class: football/settings.md
+      - Matchup Class: football/matchup.md
+      - Activity Class: football/activity.md
+  - Basketball:
+      - basketball/index.md
+      - League Class: basketball/league.md
+      - Team Class: basketball/team.md
+      - Player Class: basketball/player.md
+      - Pick Class: basketball/pick.md
+      - Matchup Class: basketball/matchup.md
+      - Activity Class: basketball/activity.md
+      - Box Player Class: basketball/box-player.md
+      - Box Score Class: basketball/box-score.md
+  - Baseball:
+      - baseball/index.md
+      - League Class: baseball/league.md
+  - API reference:
+      - Football: reference/football.md
+      - Basketball: reference/basketball.md
+      - Baseball: reference/baseball.md
+      - Hockey: reference/hockey.md
+      - WNBA: reference/wbasketball.md
+      - Shared classes: reference/shared.md
