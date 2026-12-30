@@ -43,9 +43,17 @@ uv run black espn_api tests
 uv run mypy espn_api
 ```
 
+### Docs
+The docs site lives in `docs/` and is built with [MkDocs](https://www.mkdocs.org/). To preview it locally:
+```
+uv sync --extra docs
+uv run mkdocs serve
+```
+Changes merged to master are published to https://cwendt94.github.io/espn-api/ automatically.
+
 
 ## Usage
-### [For Getting Started and API details head over to the Wiki!](https://github.com/cwendt94/espn-api/wiki)
+### [For Getting Started and API details head over to the docs!](https://cwendt94.github.io/espn-api/)
 ```python
 # Football API
 from espn_api.football import League

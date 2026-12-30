@@ -1,0 +1,144 @@
+/* Brand colors: light header with soft blue accents */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #f8fafc;
+  --md-primary-fg-color--dark: #e2e8f0;
+  --md-primary-bg-color: #1e293b;
+  --md-primary-bg-color--light: #475569;
+  --md-accent-fg-color: #2563eb;
+  --md-accent-fg-color--transparent: rgba(37, 99, 235, 0.1);
+  --md-typeset-a-color: #2563eb;
+  --brand: #2563eb;
+  --brand-soft: #eff6ff;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 222;
+  --md-primary-fg-color: #1e293b;
+  --md-primary-fg-color--light: #334155;
+  --md-primary-fg-color--dark: #0f172a;
+  --md-primary-bg-color: #f1f5f9;
+  --md-primary-bg-color--light: #cbd5e1;
+  --md-accent-fg-color: #7cb3ff;
+  --md-accent-fg-color--transparent: rgba(124, 179, 255, 0.12);
+  --md-typeset-a-color: #7cb3ff;
+  --brand: #7cb3ff;
+  --brand-soft: rgba(124, 179, 255, 0.08);
+}
+
+/* Header and tabs: hairline instead of a heavy color bar */
+.md-header,
+.md-tabs {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-header--shadow {
+  box-shadow: none;
+}
+
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: var(--brand);
+}
+
+/* Search box readable on a light header */
+[data-md-color-scheme="default"] .md-search__input {
+  background-color: #f1f5f9;
+}
+
+[data-md-color-scheme="default"] .md-search__input::placeholder,
+[data-md-color-scheme="default"] .md-search__icon {
+  color: #475569;
+}
+
+/* Sidebar active link */
+.md-nav__link--active {
+  color: var(--brand);
+}
+
+/* Buttons */
+.md-typeset .md-button {
+  color: var(--brand);
+  border-color: var(--brand);
+  border-radius: 0.5rem;
+}
+
+.md-typeset .md-button--primary {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary {
+  color: #0f172a;
+}
+
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+/* Landing page hero */
+.hero {
+  text-align: center;
+  padding: 2.5rem 1rem 1.5rem;
+  margin-bottom: 1rem;
+  border-radius: 1rem;
+  background: var(--brand-soft);
+}
+
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  color: var(--md-default-fg-color);
+}
+
+.hero p {
+  font-size: 1.15rem;
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.hero .md-button {
+  margin: 0.25rem;
+}
+
+/* Cards */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.6rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--brand);
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.08);
+}
+
+.md-typeset .grid.cards .lg {
+  font-size: 1.6em;
+}
+
+.md-typeset .grid.cards .middle {
+  vertical-align: middle;
+}
+
+/* Tables: keep attribute names on one line */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* API reference: tidier headings */
+.doc-heading code {
+  font-weight: 600;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:hover,
+[data-md-color-scheme="slate"] .md-typeset .md-button:focus {
+  color: #0f172a;
+}
