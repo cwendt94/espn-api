@@ -1,0 +1,72 @@
+/* Brand colors */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #c8102e;
+  --md-primary-fg-color--light: #e0334f;
+  --md-primary-fg-color--dark: #9b0c23;
+  --md-accent-fg-color: #1d4ed8;
+  --md-accent-fg-color--transparent: rgba(29, 78, 216, 0.1);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #b40e2a;
+  --md-primary-fg-color--light: #d6304b;
+  --md-primary-fg-color--dark: #8a0a20;
+  --md-accent-fg-color: #60a5fa;
+  --md-accent-fg-color--transparent: rgba(96, 165, 250, 0.1);
+  --md-hue: 225;
+}
+
+/* Landing page hero */
+.hero {
+  text-align: center;
+  padding: 2.5rem 0 1rem;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  color: var(--md-default-fg-color);
+}
+
+.hero p {
+  font-size: 1.15rem;
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.hero .md-button {
+  margin: 0.25rem;
+}
+
+/* Cards */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.6rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--md-primary-fg-color);
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.08);
+}
+
+.md-typeset .grid.cards .lg {
+  font-size: 1.6em;
+}
+
+.md-typeset .grid.cards .middle {
+  vertical-align: middle;
+}
+
+/* Tables: keep attribute names on one line */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+/* API reference: tidier headings */
+.doc-heading code {
+  font-weight: 600;
+}

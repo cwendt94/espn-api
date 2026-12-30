@@ -1,41 +1,97 @@
 site_name: espn-api
-site_description: Python wrapper for ESPN's fantasy sports API (football, basketball, baseball, hockey and WNBA)
+site_description: A Python client for ESPN Fantasy football, basketball, baseball, hockey and WNBA leagues.
 site_url: https://cwendt94.github.io/espn-api/
 repo_url: https://github.com/cwendt94/espn-api
 repo_name: cwendt94/espn-api
 edit_uri: edit/master/docs/
+copyright: Copyright &copy; Christian Wendt. Released under the MIT License.
 
 theme:
   name: material
+  icon:
+    logo: material/trophy-outline
+    repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
     - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - toc.follow
     - search.suggest
     - search.highlight
+    - search.share
     - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
     - content.action.edit
   palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
-        name: Switch to light mode
+        name: Switch to system preference
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/cwendt94/espn-api
+      name: espn-api on GitHub
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/espn-api/
+      name: espn-api on PyPI
 
 markdown_extensions:
+  - abbr
   - admonition
   - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
   - toc:
       permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight:
       anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
 
 plugins:
   - search
@@ -55,37 +111,46 @@ plugins:
             filters: ["!^_"]
             inherited_members: true
             docstring_style: google
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
 
 nav:
   - Home: index.md
-  - Football:
-      - football/index.md
-      - League Class: football/league.md
-      - Team Class: football/team.md
-      - Player Class: football/player.md
-      - Box Player Class: football/box-player.md
-      - Box Score Class: football/box-score.md
-      - Pick Class: football/pick.md
-      - Settings Class: football/settings.md
-      - Matchup Class: football/matchup.md
-      - Activity Class: football/activity.md
-  - Basketball:
-      - basketball/index.md
-      - League Class: basketball/league.md
-      - Team Class: basketball/team.md
-      - Player Class: basketball/player.md
-      - Pick Class: basketball/pick.md
-      - Matchup Class: basketball/matchup.md
-      - Activity Class: basketball/activity.md
-      - Box Player Class: basketball/box-player.md
-      - Box Score Class: basketball/box-score.md
-  - Baseball:
-      - baseball/index.md
-      - League Class: baseball/league.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+      - Private leagues: getting-started/private-leagues.md
+      - Key concepts: getting-started/concepts.md
+  - Guides:
+      - Football:
+          - football/index.md
+          - League: football/league.md
+          - Classes: football/models.md
+      - Basketball:
+          - basketball/index.md
+          - League: basketball/league.md
+          - Classes: basketball/models.md
+      - Baseball:
+          - baseball/index.md
+          - League: baseball/league.md
+          - Classes: baseball/models.md
+      - Hockey:
+          - hockey/index.md
+          - League: hockey/league.md
+          - Classes: hockey/models.md
+      - WNBA:
+          - wnba/index.md
+          - League: wnba/league.md
+          - Classes: wnba/models.md
   - API reference:
+      - reference/index.md
       - Football: reference/football.md
       - Basketball: reference/basketball.md
       - Baseball: reference/baseball.md
       - Hockey: reference/hockey.md
       - WNBA: reference/wbasketball.md
       - Shared classes: reference/shared.md
+  - Help:
+      - Troubleshooting: help/troubleshooting.md
+      - Contributing: help/contributing.md
+  - Changelog: changelog.md

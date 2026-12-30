@@ -1,57 +1,139 @@
-# Documentation of all Variables and usable functions for League Class
+# Basketball League
 
-## League
-The League Object is used for getting all of your ESPN Fantasy data including teams, roster, players, scoreboards.
-### Usage
-Set debug parameter to True if you want to see all of the ESPN API requests and responses print to the console
-```python3
+```python
 from espn_api.basketball import League
-league = League(league_id: int, year: int, espn_s2: str = None, swid: str = None, debug=False)
+
+league = League(
+    league_id: int,
+    year: int,
+    espn_s2: str = None,
+    swid: str = None,
+    fetch_league: bool = True,
+    debug: bool = False,
+)
 ```
 
-### Links
-[Team Class](team.md)
-### Variables 
-```python3
-league_id: int
-year: int
-teams: List[Team]
-settings: Settings
-draft: List[Pick]
+The parameters work the same as in [football](../football/league.md). `year` is the year the season ends.
+
+## Attributes
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `league_id`, `year` | `int` | League ID and season. |
+| `settings` | [`Settings`](models.md#settings) | League settings. |
+| `teams` | `list[`[`Team`](models.md#team)`]` | Teams, sorted by `team_id`. |
+| `draft` | `list[`[`Pick`](models.md#pick)`]` | Draft picks in order. |
+| `members` | `list[dict]` | Raw member records. |
+| `player_map` | `dict` | Player ID to name, and name to player ID. |
+| `current_week` | `int` | Current scoring period (day). |
+| `currentMatchupPeriod` | `int` | Current matchup period. |
+| `scoringPeriodId`, `firstScoringPeriod`, `finalScoringPeriod` | `int` | Scoring period bounds. |
+| `matchup_ids` | `dict` | Scoring periods (as strings) in each matchup period, for example `{1: ['1', '2', ..., '7']}`. |
+| `previousSeasons` | `list[int]` | Earlier seasons of this league. |
+
+## Methods
+
+### fetch_league
+
+```python
+def fetch_league() -> None
 ```
 
-### Functions
-Returns basic information on a match up for a current week. This can be used for previous years  
-Check out [Matchup Class](matchup.md)!
-```python3
-def scoreboard(week: int = None) -> List[Matchup]
+Loads settings, players, teams and the draft, and picks the box score class for the league's scoring type.
+
+### standings
+
+```python
+def standings() -> list[Team]
 ```
-Returns a list of [Activities](activity.md). ***Requires Authentication***  
-```python3
-# msg_type inputs: 'FA', 'WAVIER', 'TRADED'
-def recent_activity(size: int = 25, msg_type: str = None) -> List[Activity]:
+
+Teams by final standing, or by playoff seed during the season.
+
+### get_team_data
+
+```python
+def get_team_data(team_id: int) -> Team | None
 ```
-Returns a list of free agents   
-Check out [Player Class](player.md)!
-```python3
-# position inputs: 'PG', 'SG', 'SF', 'PF', 'C', 'G', 'F'
-def free_agents(week: int = None, size: int = 50, position: str = None, position_id: int=None) -> List[Player]:
+
+### scoreboard
+
+```python
+def scoreboard(matchupPeriod: int = None) -> list[Matchup]
 ```
-Returns a [Player](player.md) with season stats or None if name or playerId invalid. If a list of ids are provided in `playerId` the function will return a list of players  
-```python3
-def player_info(name: str = None, playerId: Union[int, list] = None) -> Union[Player, List[Player]]:
+
+Every matchup in a matchup period (defaults to the current one). Returns a list of [`Matchup`](models.md#matchup).
+
+### box_scores
+
+```python
+def box_scores(
+    matchup_period: int = None,
+    scoring_period: int = None,
+    matchup_total: bool = True,
+) -> list[H2HPointsBoxScore] | list[H2HCategoryBoxScore]
 ```
-Returns more specific information for a matchup or scoring period   
-If `matchup_period` is provided: It will return the [Box Score Class](box-score.md) for that whole matchup across multiple NBA games that week   
-If `scoring_period` is provided: It will return the [Box Score Class](box-score.md) for that scoring period (usually a single day)  
-If `none` of the parameters are provided: It will return the [Box Score Class](box-score.md) for the current matchup and up to the current scoring period   
-If `matchup_total` is set to `False` the points will show for that current scoring period else it will show total points for the matchup  
-*(Note: If league scoring is category you will have to pass both `scoring_period` and `matchup_period` to get box score )*
-```python3
-def box_scores(matchup_period: int = None, scoring_period: int = None, matchup_total: bool = True) -> List[BoxScore]
+
+Box scores with lineups. Seasons from 2019 on.
+
+| Arguments passed | What you get |
+| --- | --- |
+| Neither | The current matchup, up to today. |
+| `matchup_period` only | That whole matchup, across all its days. |
+| `scoring_period` only | That single day, within its matchup. |
+| Both | That day within that matchup. Needed for past box scores in category leagues. |
+
+With `matchup_total=True` (the default) scores and player points are totals for the matchup so far. With `matchup_total=False` they cover only the selected scoring period.
+
+Returns [`H2HPointsBoxScore`](models.md#h2hpointsboxscore) for points leagues and [`H2HCategoryBoxScore`](models.md#h2hcategoryboxscore) for category and most-categories leagues.
+
+### free_agents
+
+```python
+def free_agents(
+    week: int = None,
+    size: int = 50,
+    position: str = None,
+    position_id: int = None,
+) -> list[Player]
 ```
-Helper functions
-```python3
-def standings() -> List[Team]:
-def get_team_data(team_id: int) -> Team:
+
+Free agents and players on waivers, most-owned first. `week` is a scoring period. `position` is one of `PG`, `SG`, `SF`, `PF`, `C`, `G`, `F`, `SG/SF`, `G/F`, `PF/C`, `F/C`, `UT`. Seasons from 2019 on.
+
+### player_info
+
+```python
+def player_info(
+    name: str = None,
+    playerId: int | list[int] = None,
+    include_news: bool = False,
+) -> Player | list[Player] | None
 ```
+
+Look up any player by name or ID. A list of IDs returns a list. With `include_news=True` each player's `news` is filled with recent ESPN headlines (one extra request per player).
+
+### recent_activity
+
+```python
+def recent_activity(
+    size: int = 25,
+    msg_type: str = None,
+    offset: int = 0,
+    include_moved: bool = False,
+) -> list[Activity]
+```
+
+Recent adds, drops and trades. `msg_type` is `FA`, `WAIVER` or `TRADED`. With `include_moved=True` lineup moves are included as `MOVED` actions with the new position. Needs a logged-in request; seasons from 2019 on.
+
+### transactions
+
+```python
+def transactions(
+    scoring_period: int = None,
+    types: set[str] = {"FREEAGENT", "WAIVER", "WAIVER_ERROR"},
+    fill_trade_items: bool = False,
+    player_ids: list[int] = None,
+    fill_from: str = "week",
+) -> list[Transaction]
+```
+
+ESPN's transaction log for one scoring period. The options are the same as [football's `transactions()`](../football/league.md#transactions).

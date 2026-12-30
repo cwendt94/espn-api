@@ -1,33 +1,96 @@
-# Welcome to the espn-api docs!
-I am going to use this site as the main source for package documentation and a better explanation of package fields and functions.
+---
+hide:
+  - navigation
+  - toc
+---
 
-If you can't find something or have a question please feel free to open a issue!
+<div class="hero" markdown>
 
-## Getting Started
-You will need your **league id** and **year**. For private leagues you will also need two more parameters; your **swid** and **espn_s2**. To find your **swid** and **espn_s2** check out this [discussion](https://github.com/cwendt94/espn-api/discussions/150)! I would suggest to still login with your credentials even if your league is public so that you will be able to use the recent activity feature.  
-This API currently supports Football and Basketball.
-```python3
-# NFL Import
+# espn-api
+
+**A Python client for ESPN Fantasy leagues.** Pull teams, rosters, matchups, box scores, free agents, transactions and settings from any public or private league, in a few lines of code.
+
+[Get started :material-arrow-right:](getting-started/quickstart.md){ .md-button .md-button--primary }
+[View on GitHub :fontawesome-brands-github:](https://github.com/cwendt94/espn-api){ .md-button }
+
+</div>
+
+```bash
+pip install espn_api
+```
+
+```python
 from espn_api.football import League
-# NBA Import
-from espn_api.basketball import League
-# WNBA Import
-from espn_api.wbasketball import League
-# MLB Import
-from espn_api.baseball import League
-# NHL Import
-from espn_api.hockey import League
 
-# public league
-league = League(league_id=1245, year=2018)
-# private league with cookies
-league = League(league_id=1245, year=2018, espn_s2='ASCWDWheghjwwqfwjqhgjkjgegkje', swid='{03JFJHW-FWFWF-044G}')
-# debug mode
-league = League(league_id=1245, year=2018, debug=True)
-# won't get any league data when initialized. Make sure to call league.fetch_league() when ready to use. 
-league = League(league_id=1245, year=2018, fetch_league=False)
+league = League(league_id=123456, year=2026)
 
-``` 
+for team in league.standings():
+    print(team.team_name, team.wins, team.losses)
+```
 
-Check out [Football](football/index.md) or [Basketball](basketball/index.md) page to find out all the information you can get on your League!  
-You should only need to access the League Object to get all of the data you need.
+## Every ESPN fantasy sport
+
+<div class="grid cards" markdown>
+
+-   :material-football:{ .lg .middle } **Football**
+
+    ---
+
+    Box scores with live and projected points, power rankings, weekly standings with tiebreakers, FAAB offer reports and more.
+
+    [:octicons-arrow-right-24: Football guide](football/index.md)
+
+-   :material-basketball:{ .lg .middle } **Basketball**
+
+    ---
+
+    Points and category leagues, matchup or single-day box scores, nine-category averages and player news.
+
+    [:octicons-arrow-right-24: Basketball guide](basketball/index.md)
+
+-   :material-baseball:{ .lg .middle } **Baseball**
+
+    ---
+
+    Head-to-head points, categories and rotisserie leagues, stat splits, keeper values and transactions.
+
+    [:octicons-arrow-right-24: Baseball guide](baseball/index.md)
+
+-   :material-hockey-sticks:{ .lg .middle } **Hockey**
+
+    ---
+
+    Teams, rosters, scoreboards, box scores, free agents and league activity.
+
+    [:octicons-arrow-right-24: Hockey guide](hockey/index.md)
+
+-   :material-basketball-hoop:{ .lg .middle } **WNBA**
+
+    ---
+
+    Teams, rosters, scoreboards, box scores, free agents and league activity.
+
+    [:octicons-arrow-right-24: WNBA guide](wnba/index.md)
+
+-   :material-code-braces:{ .lg .middle } **API reference**
+
+    ---
+
+    Every class, method and attribute, generated from the source code so it always matches the installed version.
+
+    [:octicons-arrow-right-24: API reference](reference/index.md)
+
+</div>
+
+## Why espn-api
+
+- **One object to start from.** Create a `League` and everything else hangs off it: `league.teams`, `league.settings`, `league.draft`, `league.box_scores()`.
+- **Public and private leagues.** Pass your `espn_s2` and `SWID` cookies once and every request is authenticated. See [Private leagues](getting-started/private-leagues.md).
+- **Past seasons too.** Pass any `year` to load history. ESPN serves older seasons from a separate endpoint, and espn-api switches to it for you.
+- **Plain Python objects.** No pandas or other heavy dependencies; results are lists of regular classes that are easy to turn into whatever you need.
+
+## Community
+
+Questions and ideas are welcome in [GitHub Discussions](https://github.com/cwendt94/espn-api/discussions). Found a bug? See [Troubleshooting](help/troubleshooting.md) for how to report it with debug output.
+
+espn-api was inspired by and originally based on [rbarton65/espnff](https://github.com/rbarton65/espnff).

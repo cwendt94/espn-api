@@ -1,196 +1,252 @@
-# Intro to the Fantasy Football Interface
-## Basic Usage
-Below are examples of some of the features ff_espn_api has to offer! For more in depth details about each class check out the class pages in the navigation!
-### View teams information
+# Football guide
+
+```python
+from espn_api.football import League
+
+league = League(league_id=123456, year=2026, espn_s2="...", swid="...")
+```
+
+This page shows common tasks. For every method and field, see the [League reference](league.md) and [Classes reference](models.md).
+
+## Teams and standings
+
 ```python
 >>> league.teams
-[Team(Team 1), Team(Team 2), Team(FANTASY GOD), Team(THE KING), Team(Team 5), Team(Team Viking Queen), Team(Team 7), Team(Team 8), Team(Team Mizrachi), Team(Team 10)]
+[Team(Team 1), Team(Team 2), Team(Gridiron Gang), Team(The King), ...]
+>>> league.standings()          # final standing, or playoff seed during the season
+[Team(The King), Team(Team 1), ...]
+>>> league.standings_weekly(8)  # standings as of week 8, with your league's tiebreakers
+[Team(Team 1), Team(The King), ...]
+
 >>> team = league.teams[0]
->>> team.roster
-[Player(Travis Kelce), Player(Zach Ertz), Player(Josh Gordon), Player(Kenyan Drake), Player(Tarik Cohen), Player(Wil Lutz), Player(Dion Lewis), Player(Matthew Stafford), Player(Ezekiel Elliott), PLayer(Brandin Cooks), Player(Kerryon Johnson), Player(Mitchell Trubisky), Player(Bengals D/ST), Player(Courtland Sutton), Player(Spencer Ware), Player(Austin Ekeler)]
->>> team.wins
-10
->>> team.losses
-3
->>> team.final_standing
-4
->>> team.team_name
-'Team 1'
+>>> team.wins, team.losses, team.ties
+(10, 3, 0)
+>>> team.points_for, team.points_against
+(1472.5, 1301.84)
+>>> team.streak_type, team.streak_length
+('WIN', 3)
+>>> team.playoff_pct
+98.7
 ```
 
-### Player Information
-```python
->>> team = league.teams[0]
->>> player = team.roster[0]
->>> player
-Player(Travis Kelce)
->>> player.name
-'Travis Kelce'
->>> player.playerId
-15847
->>> player.posRank
-10
->>> player.position
-'TE'
->>> player.proTeam
-'KC'
->>> player.eligibleSlots
-['WR/TE', 'TE', 'OP', 'BE', 'IR', 'RB/WR/TE']
->>> player.acquisitionType
-'DRAFT'
-```
+A team's season is held in three lists that share the same index, one entry per matchup:
 
-### View Free Agents
-You can add filters like:
-size: 10
-position: 'QB' or 'RB' or 'WR' or 'TE' or 'FLEX' or 'D/ST' or 'K'
 ```python
->>> league.free_agents(size=5)
-[Player(James White), Player(Phillip Lindsay), Player(Jaylen Samuels), Player(LeSean McCoy), Player(David Njoku)]
->>> league.free_agents(size=5,position='QB')
-[Player(Jameis Winston), Player(Baker Mayfield), Player(Dak Prescott), Player(Josh Allen), Player(Nick Foles)]
->>> league.free_agents(size=5,position='WR')
-[Player(Chris Godwin), Player(Mike Williams), Player(Devin Funchess), Player(Emmanuel Sanders), Player(Josh Reynolds)]
->>> league.free_agents()
-[Player(James White), Player(Phillip Lindsay), Player(Jaylen Samuels), Player(LeSean McCoy), Player(David Njoku), Player(Ravens D/ST), Player(Gus Edwards), Player(Kareem Hunt), Player(Jameis Winston), Player(Matt
-Breida), Player(Chris Godwin), Player(Baker Mayfield), Player(Dak Prescott), Player(Josh Adams), Player(Titans D/ST), Player(Mike Williams), Player(Patriots D/ST), Player(Devin Funchess), Player(Royce Freeman), Player(Emmanuel Sanders), Player(Doug Martin), Player(Josh Reynolds), Player(Cooper Kupp), Player(Josh Allen), Player(T.J. Yeldon), Player(Cameron Brate), Player(Broncos D/ST), Player(DeSean Jackson), Player(DaeSean Hamilton), Player(Duke Johnson Jr.), Player(Derrius Guice), Player(Jeff Wilson Jr.), Player(Dante Pettis), Player(Ian Thomas), Player(Eagles D/ST), Player(Rashaad Penny), Player(Matt Prater), Player(Bills D/ST),
-Player(Dede Westbrook), Player(O.J. Howard), Player(Nick Foles), Player(Curtis Samuel), Player(Robert Foster), Player(Chiefs D/ST), Player(Hunter Henry), Player(Justin Jackson), Player(Anthony Miller), Player(Jalen Richard), Player(Kalen Ballage), Player(Marquez Valdes-Scantling)]
-```
-
-### View league draft
-```python
->>> league.draft
-[Pick(LeVeon Bell, Team(FANTASY GOD)), Pick(Todd Gurley II, Team(Team Mizrachi)), Pick(David Johnson, Team(Team 8)), Pick(Antonio Brown, Team(THE KING)), Pick(Ezekiel Elliott, Team(Team 7)), Pick(DeAndre Hopkins, Team(Team 2)), Pick(Julio Jones, Team(Team Viking Queen)), Pick(Alvin Kamara, Team(Team 10)), Pick(Odell Beckham Jr., Team(Team 5)), Pick(Kareem Hunt, Team(Team 1)), Pick(Michael Thomas, Team(Team 1))...]
->>> first_pick = league.draft[0]
->>> first_pick.playerName
-"Le'Veon Bell"
->>> first_pick.round_num
-1
->>> first_pick.round_pick
-1
->>> first_pick.team
-Team(FANTASY GOD)
->>>
-```
-
-### View league settings
-```python
->>> settings = league.settings
->>> settings.reg_season_count
-13
->>> settings.team_count
-10
->>> settings.veto_votes_required
-4
-```
-### *Get scoreboard of current/specific week (Should only use for seasons before 2018. Use box_scores instead. Box scores has live points and player data)
-```python
->>> league.scoreboard()
-[Matchup(Team(Team 8), Team(THE KING)), Matchup(Team(Team 7), Team(Team 1)), Matchup(Team(Team 2), Team(Team Viking Queen)), Matchup(Team(Team Mizrachi), Team(FANTASY GOD)), Matchup(Team(Team 10), Team(Team 5))]
->>> week = 3
->>> matchups = league.scoreboard(week)
->>> matchups[0].home_score
-89.2
->>> matchups[0].away_score
-88.62
->>> matchups
-[Matchup(Team(Team 1), Team(Team 10)), Matchup(Team(FANTASY GOD), Team(THE KING)), Matchup(Team(Team 7), Team(Team Viking Queen)), Matchup(Team(Team 5), Team(Team 2)), Matchup(Team(Team Mizrachi), Team(Team 8))]
->>> matchups[0].home_team
-Team(Team 1)
->>> matchups[0].away_team
-Team(Team 10)
-```
-### Get power rankings
-```python
->>> league.power_rankings(week=13)
-[('70.85', Team(Team 7)), ('65.20', Team(Team 1)), ('62.45', Team(Team 8)), ('57.70', Team(THE KING)), ('45.10', Team(Team Mizrachi)), ('42.80', Team(Team 10)), ('40.65', Team(Team Viking Queen)), ('37.30', Team(Team 2)), ('27.85', Team(Team 5)), ('20.40', Team(FANTASY GOD))]
-```
-
-### Get box score of current/specific week
-```python
->>> box_scores = league.box_scores(12)
->>> box_scores[0].home_team
-Team(Team 1)
->>> box_scores[0].away_team
-Team(Team Viking Queen)
->>> box_scores[0].home_score
-69.24
->>> box_scores[0].away_score
-87.62
->>> box_scores[0].home_lineup
-[Player(Kareem Hunt, points:0, projected:0), Player(Travis Kelce, points:0, projected:0), Player(Zach Ertz, points:15, projected:9), Player(Josh Gordon, points:7, projected:8), Player(Kenyan Drake, points:21, projected:8), Player(Devin Funchess, points:0, projected:0), Player(Tarik Cohen, points:11, projected:8), Player(Wil Lutz, points:10, projected:7), Player(Dion Lewis, points:4, projected:9), Player(Matthew Stafford, points:5, projected:15), Player(Ezekiel Elliott, points:20, projected:17), Player(Brandin Cooks, points:0, projected:0), Player(Kerryon Johnson, points:0, projected:0), Player(Mitchell Trubisky, points:0, projected:0), Player(Bengals D/ST, points:6, projected:-3), Player(Courtland Sutton, points:7, projected:1)]
->>> box_scores[0].home_lineup[2].points
-15.1
->>> box_scores[0].home_lineup[2].projected_points
-9.97
->>> box_scores[0].home_lineup[2].slot_position
-'TE'
->>> box_scores[0].home_lineup[2].position
-'TE'
->>> box_scores[0].home_lineup[2].name
-'Zach Ertz'
->>> box_scores[0].home_lineup[2].pro_opponent
-'GB'
->>> box_scores[0].home_lineup[2].pro_pos_rank
-3
-```
-### Leagues Recent Activity
-This can be used to view league trades and wavier wire drops/adds
-```python
-# inputs:
-# - size: int defaults to 25
->>> activity = league.recent_activity() # returns List[Activity]
->>> len(activity)
-25
- # Activity object has a field called actions which is a list of tuples (Team Object, action, player)
- # this list holds all the actions that happend with this activity
->>> activity[0].actions
-[(Team(Sleepy  Joe ), 'DROPPED', "Ka'imi Fairbairn"), (Team(Sleepy  Joe ), 'ADDED', 'Ty Long')]
-
->>> for action in activity[0].actions:
-...     action
+>>> for opponent, score, outcome, mov in zip(team.schedule, team.scores, team.outcomes, team.mov):
+...     print(opponent.team_name, score, outcome, round(mov, 2))
+Team 4 118.2 W 12.6
+The King 96.4 L -20.1
 ...
-(Team(Sleepy  Joe ), 'DROPPED', "Ka'imi Fairbairn")
-(Team(Sleepy  Joe ), 'ADDED', 'Ty Long')
-
->>> for action in activity[24].actions:
-...     action
-...
-(Team(Mack Sauce), 'DROPPED', 'Terrell Suggs')
-
->>> activitys = league.recent_activity(msg_type='TRADED')
->>> for activity in activitys:
-...     for action in activity.actions:
-...             action
-...     print('\n')
-...
-(Team(Team 2), 'TRADED', 'Aaron Rodgers')
-(Team(Team 1), 'TRADED', 'Adrian Peterson')
-
-
-(Team(Team 2), 'TRADED', 'Leighton Vander Esch')
-(Team(Team 1), 'TRADED', 'Tom Brady')
 ```
 
-### Helper functions
+`outcomes` uses `W`, `L`, `T`, or `U` for a matchup that hasn't been decided.
+
+## League leaders
+
 ```python
->>> from ff_espn_api import League
->>> league_id = 1234
->>> year = 2018
->>> league = League(league_id, year)
->>> league.load_roster_week(3)
->>> league.standings()
-[Team(Team 8), Team(THE KING), Team(Team 7), Team(Team 1), Team(Team Viking Queen), Team(Team 2), Team(FANTASY GOD), Team(Team Mizrachi), Team(Team 10), Team(Team 5)]
 >>> league.top_scorer()
 Team(Team 8)
 >>> league.least_scorer()
-Team(FANTASY GOD)
+Team(Team 5)
 >>> league.most_points_against()
-Team(Team Mizrachi)
+Team(Team 2)
 >>> league.top_scored_week()
-(Team(Team Viking Queen), 219.74)
+(Team(The King), 219.74)
 >>> league.least_scored_week()
 (Team(Team 5), 41.48)
->>> league.get_team_data(1)
-Team(Team 1)
+>>> league.power_rankings(week=13)
+[('70.85', Team(Team 7)), ('65.20', Team(Team 1)), ...]
+```
+
+## Players
+
+```python
+>>> player = team.roster[0]
+>>> player.name, player.position, player.proTeam, player.jersey
+('Travis Kelce', 'TE', 'KC', '87')
+>>> player.eligibleSlots
+['WR/TE', 'TE', 'OP', 'BE', 'IR', 'RB/WR/TE']
+>>> player.lineupSlot
+'TE'
+>>> player.total_points, player.avg_points, player.projected_total_points
+(201.3, 14.38, 219.6)
+>>> player.percent_owned, player.percent_started
+(99.94, 97.12)
+```
+
+`player.stats` holds each week's points and stat lines, keyed by week (key `0` is the season total):
+
+```python
+>>> player.stats[3]
+{'points': 14.57, 'breakdown': {'receivingReceptions': 6.0, 'receivingYards': 83.0, ...},
+ 'points_breakdown': {'receivingReceptions': 6.0, 'receivingYards': 8.3, ...},
+ 'avg_points': 0,
+ 'projected_points': 12.1, 'projected_breakdown': {...}, 'projected_points_breakdown': {...}, 'projected_avg_points': 0}
+```
+
+`breakdown` is the raw stat line (yards, catches, touchdowns); `points_breakdown` is how many fantasy points each stat was worth in your league.
+
+Look up any player, rostered or not, by name or ID:
+
+```python
+>>> league.player_info("Bijan Robinson")
+Player(Bijan Robinson)
+>>> league.player_info(playerId=[4430807, 4362628])  # a list returns a list
+[Player(Bijan Robinson), Player(Ja'Marr Chase)]
+```
+
+## Box scores
+
+`box_scores()` returns live and projected points for every matchup in a week. It works for 2019 and later.
+
+```python
+>>> box_scores = league.box_scores(week=12)
+>>> game = box_scores[0]
+>>> game
+Box Score(Team(Team 4) at Team(Team 1))
+>>> game.home_score, game.home_projected, game.away_score, game.away_projected
+(104.36, 110.2, 98.12, 101.9)
+>>> game.is_playoff, game.matchup_type
+(False, 'NONE')
+
+>>> player = game.home_lineup[2]
+>>> player
+Player(Zach Ertz, points:15.1, projected:9.97)
+>>> player.slot_position, player.pro_opponent, player.pro_pos_rank
+('TE', 'GB', 3)
+>>> player.game_played, player.on_bye_week
+(100, False)
+>>> player.points_breakdown
+{'receivingReceptions': 7.0, 'receivingYards': 8.1, ...}
+```
+
+!!! tip "Looping over many weeks"
+    ESPN reports a player's current pro team, not the team they played for in a past week. When you loop over several weeks, pass the same dict as `player_team_cache` each time so traded players keep the right team on their bye weeks:
+
+    ```python
+    cache = {}
+    for week in range(1, league.current_week + 1):
+        games = league.box_scores(week=week, player_team_cache=cache)
+    ```
+
+For seasons before 2019 use `scoreboard()`, which returns scores without lineups:
+
+```python
+>>> matchups = league.scoreboard(week=3)
+>>> matchups[0]
+Matchup(Team(Team 1), Team(Team 10))
+>>> matchups[0].home_score, matchups[0].away_score
+(89.2, 88.62)
+```
+
+## Free agents
+
+```python
+>>> league.free_agents(size=5)
+[Player(James Cook, points:0, projected:13.2), ...]
+>>> league.free_agents(size=5, position="QB")
+>>> league.free_agents(week=10, position="FLEX")
+```
+
+Positions: `QB`, `RB`, `WR`, `TE`, `FLEX`, `D/ST`, `K`, and for IDP leagues `DT`, `DE`, `LB`, `DL`, `CB`, `S`, `DB`, `DP`, plus `HC` for head coach. Free agents come back as box players, so they include this week's opponent and projection.
+
+## Draft
+
+```python
+>>> league.draft[:3]
+[Pick(R:1 P:1, Bijan Robinson, Team(Team 2)), Pick(R:1 P:2, Ja'Marr Chase, Team(Team 6)), ...]
+>>> pick = league.draft[0]
+>>> pick.round_num, pick.round_pick, pick.playerName, pick.team
+(1, 1, 'Bijan Robinson', Team(Team 2))
+>>> pick.bid_amount, pick.keeper_status, pick.nominatingTeam  # auction and keeper leagues
+(0, False, None)
+```
+
+After a draft finishes, call `league.refresh_draft(refresh_players=True, refresh_teams=True)` to load the picks and new rosters without creating a new `League`.
+
+## Recent activity
+
+`recent_activity()` returns adds, drops and trades as they appear in the league's activity feed. It needs a logged-in request and works for 2019 and later.
+
+```python
+>>> activity = league.recent_activity(size=25)
+>>> activity[0].actions
+[(Team(Sleepy Joe), 'DROPPED', Player(Ka'imi Fairbairn), 0), (Team(Sleepy Joe), 'WAIVER ADDED', Player(Ty Long), 4)]
+>>> activity[0].date   # epoch milliseconds
+1730460000000
+
+>>> trades = league.recent_activity(msg_type="TRADED")
+>>> trades[0].actions
+[(Team(Team 2), 'TRADE_SENT', Player(Aaron Rodgers), 0), (Team(Team 1), 'TRADE_RECEIVED', Player(Aaron Rodgers), 0), ...]
+```
+
+Each action is a tuple of `(team, action, player, bid_amount)`. Filter with `msg_type="FA"`, `"WAIVER"` or `"TRADED"`, and page with `offset`.
+
+## Transactions
+
+`transactions()` reads ESPN's transaction log for one scoring period. It gives more detail than the activity feed, such as status, bid amount and the full list of players moved.
+
+```python
+>>> txns = league.transactions(scoring_period=5)
+>>> txns[0]
+Transaction(Team 1 WAIVER ADD Jaylen Warren, DROP Tyler Boyd)
+>>> txn = txns[0]
+>>> txn.type, txn.status, txn.bid_amount
+('WAIVER', 'EXECUTED', 12)
+>>> [(item.type, item.player) for item in txn.items]
+[('ADD', 'Jaylen Warren'), ('DROP', 'Tyler Boyd')]
+```
+
+By default it returns `FREEAGENT`, `WAIVER` and `WAIVER_ERROR` transactions. Pass `types` to choose others, for example trades:
+
+```python
+>>> league.transactions(scoring_period=5, types={"TRADE_ACCEPT"}, fill_trade_items=True)
+```
+
+ESPN often leaves out the players in other teams' trades. With `fill_trade_items=True`, espn-api looks them up from player cards. See [`transactions()`](league.md#transactions) for the options.
+
+## FAAB offers report
+
+`offers_report()` lists every waiver or free agent bid, including failed and outbid ones, sorted by when they processed and by bid amount:
+
+```python
+>>> offers = league.offers_report(week=6)
+>>> offers[0]
+Offer(Date:2026-10-15 03:00:00, Player:4430807, Team:3, Result:Processed, Bid:21, Dropped:3116406)
+>>> offers[1]
+Offer(Date:2026-10-15 03:00:00, Player:4430807, Team:7, Result:Outbid, Bid:17)
+```
+
+Leave out `week` to get the whole season (one request per week).
+
+## Settings
+
+```python
+>>> settings = league.settings
+>>> settings.name, settings.team_count, settings.reg_season_count
+('My League', 10, 14)
+>>> settings.position_slot_counts
+{'QB': 1, 'RB': 2, 'WR': 2, 'TE': 1, 'RB/WR/TE': 1, 'D/ST': 1, 'K': 1, 'BE': 7, 'IR': 1, ...}
+>>> settings.roster_position_limits
+{'QB': 4, 'RB': 8, 'WR': 8, 'TE': 3, 'K': 3, 'D/ST': 3}
+>>> settings.scoring_format[:2]
+[{'abbr': 'PY', 'label': 'Passing Yards', 'id': 3, 'points': 0.04}, {'abbr': 'PTD', 'label': 'TD Pass', 'id': 4, 'points': 4.0}]
+>>> settings.faab, settings.acquisition_budget
+(True, 100)
+```
+
+## Message board
+
+```python
+>>> league.message_board(msg_types=["trades", "announcements"])
+[{...}, {...}]
+```
+
+Returns ESPN's raw message records as dictionaries.
+
+## Keeping data current
+
+```python
+league.refresh()            # re-fetch settings and teams
+league.load_roster_week(3)  # set every team's roster to what it was in week 3
 ```
