@@ -1,9 +1,11 @@
 ![](https://github.com/cwendt94/espn-api/workflows/Espn%20API/badge.svg)
-![](https://github.com/cwendt94/espn-api/workflows/Espn%20API%20Integration%20Test/badge.svg) [![codecov](https://codecov.io/gh/cwendt94/espn-api/branch/master/graphs/badge.svg)](https://codecov.io/gh/cwendt94/espn-api) [![Join the chat at https://gitter.im/ff-espn-api/community](https://badges.gitter.im/ff-espn-api/community.svg)](https://gitter.im/ff-espn-api/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge) [![PyPI version](https://badge.fury.io/py/espn-api.svg)](https://badge.fury.io/py/espn-api)<a target="_blank" href="https://www.python.org/downloads/" title="Python version"><img src="https://img.shields.io/badge/python-%3E=_3.10-teal.svg"></a>
+![](https://github.com/cwendt94/espn-api/workflows/Espn%20API%20Integration%20Test/badge.svg) [![codecov](https://codecov.io/gh/cwendt94/espn-api/branch/master/graphs/badge.svg)](https://codecov.io/gh/cwendt94/espn-api) [![Join the chat at https://gitter.im/ff-espn-api/community](https://badges.gitter.im/ff-espn-api/community.svg)](https://gitter.im/ff-espn-api/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge) [![PyPI version](https://badge.fury.io/py/espn-api.svg)](https://badge.fury.io/py/espn-api)<a target="_blank" href="https://www.python.org/downloads/" title="Python version"><img src="https://img.shields.io/badge/python-%3E=_3.10-teal.svg"></a> [![Docs](https://img.shields.io/badge/docs-cwendt94.github.io%2Fespn--api-2563eb)](https://cwendt94.github.io/espn-api/)
 
 
 ## ESPN API
-This package uses ESPN's Fantasy API to extract data from any public or private league for **Fantasy Football and Basketball (NHL, MLB, and WNBA are in development)**.  
+**[Read the docs](https://cwendt94.github.io/espn-api/)** for guides, examples and the full API reference.
+
+This package uses ESPN's Fantasy API to extract data from any public or private league for **Fantasy Football, Basketball, Baseball, Hockey and WNBA**.  
 Please feel free to make suggestions, bug reports, and pull request for features or fixes!
 
 This package was inspired and based off of [rbarton65/espnff](https://github.com/rbarton65/espnff).
@@ -53,7 +55,7 @@ Changes merged to master are published to https://cwendt94.github.io/espn-api/ a
 
 
 ## Usage
-### [For Getting Started and API details head over to the docs!](https://cwendt94.github.io/espn-api/)
+See the [docs](https://cwendt94.github.io/espn-api/) for getting started guides, private league setup and the full API reference.
 ```python
 # Football API
 from espn_api.football import League
@@ -63,6 +65,8 @@ from espn_api.basketball import League
 from espn_api.hockey import League
 # Baseball API
 from espn_api.baseball import League
+# WNBA API
+from espn_api.wbasketball import League
 # Init
 league = League(league_id=222, year=2019)
 ```
