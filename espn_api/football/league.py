@@ -97,18 +97,19 @@ class League(BaseLeague):
 
     def refresh(self):
         """Gets latest league data. This can be used instead of creating a new League class each week"""
-        data = super()._fetch_league()
+        data = super()._fetch_league(SettingsClass=Settings)
 
         self.nfl_week = data["status"]["latestScoringPeriod"]
         self._fetch_teams(data)
 
     def refresh_draft(self, refresh_players=False, refresh_teams=False):
-        super()._fetch_draft()
+        # Refresh players and teams first so picks use current names and Team objects
         if refresh_players:
             self._fetch_players()
         if refresh_teams:
             data = super()._fetch_league(SettingsClass=Settings)
             self._fetch_teams(data)
+        super()._fetch_draft()
 
     def load_roster_week(self, week: int) -> None:
         """Sets Teams Roster for a Certain Week"""
