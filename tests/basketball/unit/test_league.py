@@ -467,3 +467,17 @@ class LeagueTest(TestCase):
             self.assertEqual(result, [player_class.return_value, player_class.return_value])
             self.assertEqual(player_class.call_count, 2)
             league.espn_request.get_player_card.assert_called_once_with([1001, 1002], 20)
+
+    def test_league_player_info_returns_none_without_player_cards(self):
+        """Test player_info returns None when ESPN returns no player cards"""
+        with mock.patch(
+            "espn_api.basketball.league.BaseLeague.__init__", return_value=None
+        ):
+            league = League(411647, 2023, fetch_league=False)
+            league.finalScoringPeriod = 20
+            league.player_map = {}
+            league.espn_request = mock.MagicMock()
+            league.espn_request.get_player_card.return_value = {"players": []}
+
+            self.assertIsNone(league.player_info(playerId=1001))
+            league.espn_request.get_player_card.assert_called_once_with([1001], 20)

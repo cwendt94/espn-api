@@ -404,6 +404,12 @@ class PlayerInfoTest(TestCase):
         self.assertIsInstance(result, Player)
 
     @mock.patch.object(EspnFantasyRequests, "league_get")
+    def test_no_player_cards_returns_none(self, mock_get):
+        mock_get.return_value = {"players": []}
+        result = self.league.player_info(playerId=1001)
+        self.assertIsNone(result)
+
+    @mock.patch.object(EspnFantasyRequests, "league_get")
     def test_by_player_id_list_returns_list(self, mock_get):
         mock_get.return_value = {
             "players": [_make_player_card_data(1001), _make_player_card_data(1002)]
