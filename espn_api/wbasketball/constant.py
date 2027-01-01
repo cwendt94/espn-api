@@ -1,6 +1,7 @@
-from typing import Dict, Union
+from typing import Any, Dict, Union
 
-POSITION_MAP = {
+# Maps slot id -> position name, and position name -> slot id
+POSITION_MAP: Dict[Any, Any] = {
     0: "",
     1: "G",
     2: "F",
@@ -21,7 +22,7 @@ POSITION_MAP = {
     "IR": 7,
 }
 
-PRO_TEAM_MAP = {
+PRO_TEAM_MAP: Dict[int, str] = {
     0: "FA",
     3: "Dal",
     5: "Ind",
@@ -40,7 +41,7 @@ PRO_TEAM_MAP = {
     132052: "Por",
 }
 
-STATS_MAP = {
+STATS_MAP: Dict[str, str] = {
     "0": "PTS",
     "1": "BLK",
     "2": "STL",
@@ -89,7 +90,7 @@ STATS_MAP = {
     "45": "45",
 }
 
-STAT_ID_MAP = {
+STAT_ID_MAP: Dict[str, str] = {
     "10": "projected",
     "01": "last_7",
     "02": "last_15",

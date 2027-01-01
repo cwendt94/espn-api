@@ -1,7 +1,8 @@
-from typing import Dict, Union
+from typing import Any, Dict, Union
 
 # Constants
-POSITION_MAP = {
+# Maps slot id -> position name, and position name -> slot id
+POSITION_MAP: Dict[Any, Any] = {
     0: "Center",
     1: "Left Wing",
     2: "Right Wing",
@@ -22,7 +23,7 @@ POSITION_MAP = {
     "IR": 8,
 }
 
-STATS_IDENTIFIER = {
+STATS_IDENTIFIER: Dict[str, str] = {
     "00": "Total",
     "01": "Last 7",
     "02": "Last 15",
@@ -31,7 +32,7 @@ STATS_IDENTIFIER = {
     "20": "20",
 }
 
-PRO_TEAM_MAP = {
+PRO_TEAM_MAP: Dict[int, str] = {
     1: "Boston Bruins",
     2: "Buffalo Sabres",
     3: "Calgary Flames",
@@ -67,7 +68,7 @@ PRO_TEAM_MAP = {
     129764: "Utah Hockey Club",
 }
 
-STATS_MAP = {
+STATS_MAP: Dict[str, str] = {
     "0": "GS",
     "1": "W",
     "2": "L",
