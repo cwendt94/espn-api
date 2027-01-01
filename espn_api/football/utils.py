@@ -1,11 +1,13 @@
 # Helper functions for json parsing and power rankings
 
+from typing import Any, List, Sequence, Tuple
 
-def json_parsing(obj, key):
+
+def json_parsing(obj: Any, key: str) -> Any:
     """Recursively pull values of specified key from nested JSON."""
-    arr = []
+    arr: List[Any] = []
 
-    def extract(obj, arr, key):
+    def extract(obj: Any, arr: List[Any], key: str) -> List[Any]:
         """Return all matching values in an object."""
         if isinstance(obj, dict):
             for k, v in obj.items():
@@ -24,7 +26,7 @@ def json_parsing(obj, key):
     return results[0] if results else results
 
 
-def square_matrix(X):
+def square_matrix(X: Sequence[Sequence[float]]) -> List[List[float]]:
     """Squares a matrix"""
     result = [[0.0 for x in range(len(X))] for y in range(len(X))]
 
@@ -41,7 +43,9 @@ def square_matrix(X):
     return result
 
 
-def add_matrix(X, Y):
+def add_matrix(
+    X: Sequence[Sequence[float]], Y: Sequence[Sequence[float]]
+) -> List[List[float]]:
     """Adds two matrices"""
     result = [[0.0 for x in range(len(X))] for y in range(len(X))]
 
@@ -54,14 +58,16 @@ def add_matrix(X, Y):
     return result
 
 
-def two_step_dominance(X):
+def two_step_dominance(X: Sequence[Sequence[float]]) -> List[float]:
     """Returns result of two step dominance formula"""
     matrix = add_matrix(square_matrix(X), X)
     result = [sum(x) for x in matrix]
     return result
 
 
-def power_points(dominance, teams, week):
+def power_points(
+    dominance: Sequence[float], teams: Sequence[Any], week: int
+) -> List[Tuple[str, Any]]:
     """Returns list of power points"""
     if week <= 0:
         week = 1
