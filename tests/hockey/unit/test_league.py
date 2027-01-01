@@ -78,6 +78,22 @@ class HockeyLeagueTest(BaseLeagueTest):
 
     def setUp(self):
         super().setUp()
+        # League() loads the player pool on init; serve it from the stored
+        # data so these tests never call ESPN.
+        with open("tests/hockey/unit/data/player_data.json") as data:
+            player_data = json.loads(data.read())
+        patcher = mock.patch.object(
+            EspnFantasyRequests, "get_pro_players", return_value=player_data
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        with open("tests/hockey/unit/data/pro_schedule.json") as data:
+            schedule_data = json.loads(data.read())
+        patcher = mock.patch.object(
+            EspnFantasyRequests, "get_pro_schedule", return_value=schedule_data
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     @mock.patch.object(EspnFantasyRequests, "get_league_draft")
     @mock.patch.object(EspnFantasyRequests, "get_league")
@@ -190,8 +206,9 @@ class HockeyLeagueTest(BaseLeagueTest):
         mock_league_get_request.return_value = activity_data
         league = HockeyLeague(self.league_id, self.season)
 
+        # The stored player data spells this name with two spaces.
         first_expected_activity = (
-            "Activity((Team(2 Minutes for.. Rooping?),FA ADDED,Jake DeBrusk))"
+            "Activity((Team(2 Minutes for.. Rooping?),FA ADDED,Jake  DeBrusk))"
         )
 
         actual_activities = league.recent_activity()

@@ -8,7 +8,9 @@ class DummyLogger:
 
 
 class TestAccessDenied(TestCase):
-    def test_access_denied_no_cookies(self):
+    # The alternate endpoint is mocked to fail too, so no request reaches ESPN.
+    @mock.patch("requests.get", return_value=mock.Mock(status_code=401))
+    def test_access_denied_no_cookies(self, mock_get):
         req = EspnFantasyRequests(
             sport="nfl", year=2024, league_id=123456, cookies=None, logger=DummyLogger()
         )
@@ -16,7 +18,9 @@ class TestAccessDenied(TestCase):
             req.checkRequestStatus(401)
         self.assertIn("espn_s2 and swid are required", str(excinfo.exception))
 
-    def test_access_denied_missing_espn_s2(self):
+    # The alternate endpoint is mocked to fail too, so no request reaches ESPN.
+    @mock.patch("requests.get", return_value=mock.Mock(status_code=401))
+    def test_access_denied_missing_espn_s2(self, mock_get):
         cookies = {"SWID": "some_swid"}
         req = EspnFantasyRequests(
             sport="nfl",
@@ -29,7 +33,9 @@ class TestAccessDenied(TestCase):
             req.checkRequestStatus(401)
         self.assertIn("espn_s2 and swid are required", str(excinfo.exception))
 
-    def test_access_denied_missing_swid(self):
+    # The alternate endpoint is mocked to fail too, so no request reaches ESPN.
+    @mock.patch("requests.get", return_value=mock.Mock(status_code=401))
+    def test_access_denied_missing_swid(self, mock_get):
         cookies = {"espn_s2": "some_s2"}
         req = EspnFantasyRequests(
             sport="nfl",

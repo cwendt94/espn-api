@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest import TestCase, mock
 
 from espn_api.base_league import BaseLeague
@@ -296,3 +297,53 @@ class BaseLeagueCoverageTest(TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0].items[0].playerId, 44)
         self.assertEqual(result[0].related_transaction_id, "rel-1")
+
+
+def _txn(txn_id, type_="TRADE_ACCEPT", legs=0, related=None, status="EXECUTED"):
+    items = [SimpleNamespace(type="TRADE", playerId=i) for i in range(legs)]
+    return SimpleNamespace(
+        id=txn_id,
+        type=type_,
+        status=status,
+        items=items,
+        related_transaction_id=related,
+        scoring_period=6,
+    )
+
+
+class TradeFillEdgeCaseTest(TestCase):
+    def test_player_card_transactions_ignores_non_dict_data(self):
+        self.assertEqual(player_card_transactions(None), [])
+        self.assertEqual(player_card_transactions(["transactions"]), [])
+
+    def test_best_player_transactions_skips_unusable_card_rows(self):
+        player = SimpleNamespace(
+            transactions=[
+                _txn("waiver", type_="WAIVER", legs=1),
+                _txn("no-legs", legs=0),
+                _txn(None, legs=2),
+                _txn("good", legs=1),
+            ]
+        )
+
+        best = best_player_transactions([player])
+
+        self.assertEqual(list(best), ["good"])
+
+    def test_fill_leaves_other_rows_alone_and_copies_related_id(self):
+        waiver = _txn("w-1", type_="WAIVER")
+        full_trade = _txn("t-1", legs=2)
+        unmatched = _txn("t-2")
+        empty = _txn("t-3")
+        card = _txn("card-3", legs=1, related="t-3")
+        player = SimpleNamespace(transactions=[card])
+
+        result = fill_trade_accept_from_players(
+            [waiver, full_trade, unmatched, empty], [player], scoring_period=6
+        )
+
+        self.assertEqual(result, [waiver, full_trade, unmatched, empty])
+        self.assertEqual(len(full_trade.items), 2)
+        self.assertEqual(unmatched.items, [])
+        self.assertEqual(empty.items, card.items)
+        self.assertEqual(empty.related_transaction_id, "t-3")
