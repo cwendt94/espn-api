@@ -2,9 +2,10 @@ import datetime
 import time
 import json
 import math
-from typing import Any, List, Set, Tuple, Union, Optional
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Type, Union
 
 from ..base_league import BaseLeague
+from ..base_settings import BaseSettings
 from .team import Team
 from .player import Player
 from .matchup import Matchup
@@ -18,7 +19,7 @@ from .transaction import Transaction
 class League(BaseLeague):
     """Creates a League instance for Public/Private ESPN league"""
 
-    ScoreTypes = {
+    ScoreTypes: Dict[str, Callable[..., BoxScore]] = {
         "H2H_CATEGORY": H2HCategoryBoxScore,
         "H2H_MOST_CATEGORIES": H2HCategoryBoxScore,
         "H2H_POINTS": H2HPointsBoxScore,
@@ -29,11 +30,11 @@ class League(BaseLeague):
         self,
         league_id: int,
         year: int,
-        espn_s2=None,
-        swid=None,
-        fetch_league=True,
-        debug=False,
-    ):
+        espn_s2: Optional[str] = None,
+        swid: Optional[str] = None,
+        fetch_league: bool = True,
+        debug: bool = False,
+    ) -> None:
         super().__init__(
             league_id=league_id,
             year=year,
@@ -43,11 +44,11 @@ class League(BaseLeague):
             debug=debug,
         )
 
-        self._set_scoring_class = lambda scoring_type: League.ScoreTypes.get(
-            scoring_type, H2HPointsBoxScore
+        self._set_scoring_class: Callable[[Any], Callable[..., BoxScore]] = (
+            lambda scoring_type: League.ScoreTypes.get(scoring_type, H2HPointsBoxScore)
         )
 
-        self.scoring_type = None
+        self.scoring_type: Optional[str] = None
         # One of the ScoreTypes classes, picked from the league's scoring type
         self._box_score_class: Any = None
 
@@ -56,19 +57,23 @@ class League(BaseLeague):
         if self._box_score_class is None:
             self._box_score_class = self._set_scoring_class(self.scoring_type)
 
-    def fetch_league(self):
+    def fetch_league(self) -> None:
         data = self._fetch_league()
         self.scoring_type = data["settings"]["scoringSettings"]["scoringType"]
         self._fetch_teams(data)
         self._box_score_class = self._set_scoring_class(self.scoring_type)
         super()._fetch_draft()
 
-    def _fetch_league(self):
-        data = super()._fetch_league(SettingsClass=Settings)
+    def _fetch_league(
+        self, SettingsClass: Type[BaseSettings] = Settings
+    ) -> Dict[str, Any]:
+        data = super()._fetch_league(SettingsClass=SettingsClass)
         self._fetch_players()
         return data
 
-    def _fetch_teams(self, data):
+    # Always builds this sport's Team class, so it takes only the league data,
+    # unlike BaseLeague's.
+    def _fetch_teams(self, data: Dict[str, Any]) -> None:  # type: ignore[override]
         """Fetch teams in league"""
         super()._fetch_teams(data, TeamClass=Team)
 
@@ -329,7 +334,7 @@ class League(BaseLeague):
             ]
         return None
 
-    def refresh(self):
+    def refresh(self) -> None:
         """Gets latest league data without re-fetching all players"""
         data = super()._fetch_league(SettingsClass=Settings)
         self.scoring_type = data["settings"]["scoringSettings"]["scoringType"]

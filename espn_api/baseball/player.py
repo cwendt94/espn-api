@@ -1,4 +1,6 @@
 from datetime import datetime
+from typing import Any, Callable, Dict, List, Optional
+
 from .transaction import Transaction
 from ..utils.trade_fill import player_transactions
 from .constant import (
@@ -18,65 +20,78 @@ from .utils import json_parsing
 class Player(object):
     """Player are part of team"""
 
-    def __init__(self, data, year, player_map=None, get_team_data=None):
-        self.name = json_parsing(data, "fullName")
-        self.playerId = json_parsing(data, "id")
-        self.position = DEFAULT_POSITION_MAP.get(
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        year: int,
+        player_map: Optional[Dict[Any, Any]] = None,
+        get_team_data: Optional[Callable[[Any], Any]] = None,
+    ) -> None:
+        self.name: str = json_parsing(data, "fullName")
+        self.playerId: int = json_parsing(data, "id")
+        self.position: str = DEFAULT_POSITION_MAP.get(
             json_parsing(data, "defaultPositionId"),
             str(json_parsing(data, "defaultPositionId")),
         )
-        self.lineupSlot = POSITION_MAP.get(data.get("lineupSlotId"), "")
-        self.eligibleSlots = [
+        self.lineupSlot: str = POSITION_MAP.get(data.get("lineupSlotId"), "")
+        # Position names, or the slot id number for slots not in POSITION_MAP
+        self.eligibleSlots: List[Any] = [
             POSITION_MAP.get(pos, pos) for pos in json_parsing(data, "eligibleSlots")
         ]  # if position isn't in position map, just use the position id number
-        self.acquisitionType = json_parsing(data, "acquisitionType")
+        self.acquisitionType: str = json_parsing(data, "acquisitionType")
         raw_acq_date = json_parsing(data, "acquisitionDate")
-        self.acquisitionDate = (
+        self.acquisitionDate: Optional[datetime] = (
             datetime.fromtimestamp(raw_acq_date / 1000) if raw_acq_date else None
         )  # ESPN timestamps are milliseconds
-        self.proTeam = PRO_TEAM_MAP.get(
+        # Team abbreviation, or the pro team id when it isn't in PRO_TEAM_MAP
+        self.proTeam: Any = PRO_TEAM_MAP.get(
             json_parsing(data, "proTeamId"), json_parsing(data, "proTeamId")
         )
-        self.injuryStatus = json_parsing(data, "injuryStatus")
-        self.status = json_parsing(data, "status")
-        self.stats = {}
+        self.injuryStatus: str = json_parsing(data, "injuryStatus")
+        self.status: str = json_parsing(data, "status")
+        # Season (0) and per-scoring-period stats
+        self.stats: Dict[Any, Dict[str, Any]] = {}
 
         # pool entry fields exist either nested under 'playerPoolEntry' (roster/free agent)
         # or at the top level (player_info card response)
         pool_entry = data["playerPoolEntry"] if "playerPoolEntry" in data else data
-        self.on_team_id = pool_entry.get("onTeamId")
-        self.keeper_value = pool_entry.get("keeperValue")
-        self.keeper_value_future = pool_entry.get("keeperValueFuture")
-        self.lineup_locked = pool_entry.get("lineupLocked", False)
-        self.roster_locked = pool_entry.get("rosterLocked", False)
-        self.trade_locked = pool_entry.get("tradeLocked", False)
+        self.on_team_id: Optional[int] = pool_entry.get("onTeamId")
+        self.keeper_value: Optional[int] = pool_entry.get("keeperValue")
+        self.keeper_value_future: Optional[int] = pool_entry.get("keeperValueFuture")
+        self.lineup_locked: bool = pool_entry.get("lineupLocked", False)
+        self.roster_locked: bool = pool_entry.get("rosterLocked", False)
+        self.trade_locked: bool = pool_entry.get("tradeLocked", False)
 
         player = pool_entry.get("player") or data.get("player", {})
         self.injuryStatus = player.get("injuryStatus", self.injuryStatus)
-        self.injured = player.get("injured", False)
-        self.first_name = player.get("firstName", "")
-        self.last_name = player.get("lastName", "")
-        self.active = player.get("active", True)
-        self.droppable = player.get("droppable", True)
-        self.jersey = player.get("jersey")
-        self.laterality = player.get("laterality")
-        self.stance = player.get("stance")
+        self.injured: bool = player.get("injured", False)
+        self.first_name: str = player.get("firstName", "")
+        self.last_name: str = player.get("lastName", "")
+        self.active: bool = player.get("active", True)
+        self.droppable: bool = player.get("droppable", True)
+        self.jersey: Optional[str] = player.get("jersey")
+        self.laterality: Optional[str] = player.get("laterality")
+        self.stance: Optional[str] = player.get("stance")
         raw_news_date = player.get("lastNewsDate")
-        self.last_news_date = (
+        self.last_news_date: Optional[datetime] = (
             datetime.fromtimestamp(raw_news_date / 1000) if raw_news_date else None
         )  # ESPN timestamps are milliseconds
-        self.season_outlook = player.get("seasonOutlook", "")
+        self.season_outlook: str = player.get("seasonOutlook", "")
 
         ownership = player.get("ownership", {})
-        self.percent_owned = round(ownership.get("percentOwned", -1), 2)
-        self.percent_started = round(ownership.get("percentStarted", -1), 2)
-        self.percent_owned_change = ownership.get("percentChange")
-        self.adp = ownership.get("averageDraftPosition")
-        self.adp_change = ownership.get("averageDraftPositionPercentChange")
-        self.auction_value = ownership.get("auctionValueAverage")
-        self.auction_value_change = ownership.get("auctionValueAverageChange")
+        self.percent_owned: float = round(ownership.get("percentOwned", -1), 2)
+        self.percent_started: float = round(ownership.get("percentStarted", -1), 2)
+        self.percent_owned_change: Optional[float] = ownership.get("percentChange")
+        self.adp: Optional[float] = ownership.get("averageDraftPosition")
+        self.adp_change: Optional[float] = ownership.get(
+            "averageDraftPositionPercentChange"
+        )
+        self.auction_value: Optional[float] = ownership.get("auctionValueAverage")
+        self.auction_value_change: Optional[float] = ownership.get(
+            "auctionValueAverageChange"
+        )
 
-        self.draft_ranks = {
+        self.draft_ranks: Dict[str, Dict[str, Any]] = {
             rank_type: {
                 "rank": rank_data["rank"],
                 "auction_value": rank_data["auctionValue"],
@@ -91,7 +106,11 @@ class Player(object):
         is_eligible_batter = bool(BATTER_POSITIONS & eligible_set)
 
         # add available stats
-        self.stats_splits = {label: {} for label in STAT_SPLIT_MAP.values()}
+        # Stats by split name (for example "season" or "last_7"), then by
+        # scoring period
+        self.stats_splits: Dict[str, Dict[Any, Dict[str, Any]]] = {
+            label: {} for label in STAT_SPLIT_MAP.values()
+        }
         player_stats = player.get("stats", [])
         for stats in player_stats:
             stats_split_type = stats.get("statSplitTypeId")
@@ -100,7 +119,7 @@ class Player(object):
             if stats_split_type not in STAT_SPLIT_MAP:
                 continue  # intentionally skip split types not in STAT_SPLIT_MAP (e.g. projected season)
             stats_breakdown = stats.get("stats") or stats.get("appliedStats", {})
-            filtered_breakdown = {}
+            filtered_breakdown: Dict[str, Any] = {}
             for k, v in stats_breakdown.items():
                 stat_id = int(k)
                 if not is_eligible_pitcher and stat_id in PITCHER_ONLY_STATS:
@@ -142,11 +161,13 @@ class Player(object):
                         breakdown_type: breakdown,
                     }
 
-        self.total_points = self.stats.get(0, {}).get("points", 0)
-        self.projected_total_points = self.stats.get(0, {}).get("projected_points", 0)
-        self.transactions = player_transactions(
+        self.total_points: float = self.stats.get(0, {}).get("points", 0)
+        self.projected_total_points: float = self.stats.get(0, {}).get(
+            "projected_points", 0
+        )
+        self.transactions: List[Transaction] = player_transactions(
             data, Transaction, player_map, get_team_data
         )
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "Player(%s)" % (self.name,)
