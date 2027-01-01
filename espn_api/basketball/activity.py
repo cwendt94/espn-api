@@ -1,13 +1,22 @@
+from typing import Any, Callable, Dict, List, Tuple
+
 from .constant import ACTIVITY_MAP, POSITION_MAP
 
 
 class Activity(object):
-    def __init__(self, data, player_map, get_team_data, include_moved=False):
-        self.actions = []  # List of tuples (Team, action, player)
-        self.date = data["date"]
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        player_map: Dict[Any, Any],
+        get_team_data: Callable[[Any], Any],
+        include_moved: bool = False,
+    ) -> None:
+        # List of tuples (Team, action, player name, position moved to)
+        self.actions: List[Tuple[Any, Any, str, str]] = []
+        self.date: int = data["date"]
         for msg in data["messages"]:
-            team = ""
-            action = "UNKNOWN"
+            team: Any = ""
+            action: Any = "UNKNOWN"
             player = ""
             position = ""
             msg_id = msg["messageTypeId"]
@@ -29,8 +38,8 @@ class Activity(object):
             if action != "UNKNOWN":
                 self.actions.append((team, action, player, position))
 
-    def __repr__(self):
-        def format_action(tup):
+    def __repr__(self) -> str:
+        def format_action(tup: Tuple[Any, ...]) -> str:
             return "(%s)" % ",".join(str(x) for x in tup if x)
 
         if self.actions:

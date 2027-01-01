@@ -1,7 +1,8 @@
 import json
-from typing import List, Set, Union, Optional
+from typing import Any, Callable, Dict, List, Optional, Set, Type, Union
 
 from ..base_league import BaseLeague
+from ..base_settings import BaseSettings
 from .team import Team
 from .player import Player
 from .matchup import Matchup
@@ -19,11 +20,11 @@ class League(BaseLeague):
         self,
         league_id: int,
         year: int,
-        espn_s2=None,
-        swid=None,
-        fetch_league=True,
-        debug=False,
-    ):
+        espn_s2: Optional[str] = None,
+        swid: Optional[str] = None,
+        fetch_league: bool = True,
+        debug: bool = False,
+    ) -> None:
         super().__init__(
             league_id=league_id,
             year=year,
@@ -36,22 +37,27 @@ class League(BaseLeague):
         if fetch_league:
             self.fetch_league()
 
-    def fetch_league(self):
+    def fetch_league(self) -> None:
         data = self._fetch_league()
         self._fetch_teams(data)
         super()._fetch_draft()
 
-        self.BoxScoreClass = get_box_scoring_type_class(self.settings.scoring_type)
+        self.BoxScoreClass: Callable[..., BoxScore] = get_box_scoring_type_class(
+            self.settings.scoring_type
+        )
 
-    def _fetch_league(self):
-        data = super()._fetch_league()
+    def _fetch_league(
+        self, SettingsClass: Type[BaseSettings] = BaseSettings
+    ) -> Dict[str, Any]:
+        data = super()._fetch_league(SettingsClass)
 
         self._fetch_players()
         self._map_matchup_ids(data["schedule"])
         return data
 
-    def _map_matchup_ids(self, schedule):
-        self.matchup_ids = {}
+    def _map_matchup_ids(self, schedule: List[Dict[str, Any]]) -> None:
+        # Scoring period ids (as strings) in each matchup period
+        self.matchup_ids: Dict[Any, List[str]] = {}
         for match in schedule:
             matchup_period = match.get("matchupPeriodId")
             scoring_periods = (
@@ -65,9 +71,11 @@ class League(BaseLeague):
                         set(self.matchup_ids[matchup_period] + list(scoring_periods))
                     )
 
-    def _fetch_teams(self, data):
+    # Always builds this sport's Team class, so it takes only the league data,
+    # unlike BaseLeague's.
+    def _fetch_teams(self, data: Dict[str, Any]) -> None:  # type: ignore[override]
         """Fetch teams in league"""
-        self.pro_schedule = self._get_all_pro_schedule()
+        self.pro_schedule: Dict[int, Dict[str, Any]] = self._get_all_pro_schedule()
         super()._fetch_teams(data, TeamClass=Team, pro_schedule=self.pro_schedule)
 
         # replace opponentIds in schedule with team instances
@@ -81,7 +89,7 @@ class League(BaseLeague):
                         matchup.home_team = opponent
 
     def standings(self) -> List[Team]:
-        standings = sorted(
+        standings: List[Any] = sorted(
             self.teams,
             key=lambda x: x.final_standing if x.final_standing != 0 else x.standing,
             reverse=False,
@@ -118,7 +126,7 @@ class League(BaseLeague):
         size: int = 25,
         msg_type: Optional[str] = None,
         offset: int = 0,
-        include_moved=False,
+        include_moved: bool = False,
     ) -> List[Activity]:
         """Returns a list of recent league activities (Add, Drop, Trade)"""
         if self.year < 2019:
@@ -214,7 +222,7 @@ class League(BaseLeague):
         if not week:
             week = self.current_week
 
-        slot_filter = []
+        slot_filter: List[int] = []
         if position and position in POSITION_MAP:
             slot_filter = [POSITION_MAP[position]]
         if position_id:
@@ -255,7 +263,8 @@ class League(BaseLeague):
             raise Exception("Cant use box score before 2019")
 
         matchup_id = self.currentMatchupPeriod
-        scoring_id = self.current_week
+        # An int, or a str when read back from matchup_ids
+        scoring_id: Union[int, str] = self.current_week
         if matchup_period and scoring_period:
             matchup_id = matchup_period
             scoring_id = scoring_period
@@ -266,11 +275,11 @@ class League(BaseLeague):
                 if matchup_period in self.matchup_ids
                 else 1
             )
-        elif scoring_period and scoring_period <= scoring_id:
+        elif scoring_period and scoring_period <= self.current_week:
             scoring_id = scoring_period
-            for matchup in self.matchup_ids.keys():
-                if str(scoring_id) in self.matchup_ids[matchup]:
-                    matchup_id = matchup
+            for period in self.matchup_ids.keys():
+                if str(scoring_id) in self.matchup_ids[period]:
+                    matchup_id = period
                     break
 
         params = {
@@ -302,7 +311,7 @@ class League(BaseLeague):
         self,
         name: Optional[str] = None,
         playerId: Optional[Union[int, list]] = None,
-        include_news=False,
+        include_news: bool = False,
     ) -> Optional[Union[Player, List[Player]]]:
         """Returns Player class if name found"""
 

@@ -1,6 +1,7 @@
-from typing import Dict, Union
+from typing import Any, Dict, Set, Union
 
-POSITION_MAP = {
+# Maps slot id -> position name, and position name -> slot id
+POSITION_MAP: Dict[Any, Any] = {
     0: "PG",
     1: "SG",
     2: "SF",
@@ -35,7 +36,7 @@ POSITION_MAP = {
     "Rookie": 15,
 }
 
-PRO_TEAM_MAP = {
+PRO_TEAM_MAP: Dict[int, str] = {
     0: "FA",
     1: "ATL",
     2: "BOS",
@@ -69,7 +70,7 @@ PRO_TEAM_MAP = {
     30: "CHA",
 }
 
-STATS_MAP = {
+STATS_MAP: Dict[str, str] = {
     "0": "PTS",
     "1": "BLK",
     "2": "STL",
@@ -118,7 +119,7 @@ STATS_MAP = {
     "45": "45",
 }
 
-STAT_ID_MAP = {
+STAT_ID_MAP: Dict[str, str] = {
     "00": "total",
     "10": "projected",
     "01": "last_7",
@@ -140,7 +141,7 @@ ACTIVITY_MAP: Dict[Union[int, str], Union[int, str]] = {
     "TRADED": 244,
 }
 
-TRANSACTION_TYPES = {
+TRANSACTION_TYPES: Set[str] = {
     "DRAFT",
     "TRADE_ACCEPT",
     "WAIVER",
@@ -156,7 +157,7 @@ TRANSACTION_TYPES = {
     "TRADE_ERROR",
 }
 
-NINE_CAT_STATS = {
+NINE_CAT_STATS: Set[str] = {
     "3PM",
     "AST",
     "BLK",
