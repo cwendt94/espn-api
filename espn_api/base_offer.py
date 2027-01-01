@@ -60,8 +60,11 @@ class Offer(object):
             "CANCELLED": 1,
             "PENDING": 0,
         }
-        if result_ranking[self.result] != result_ranking[other.result]:
-            return result_ranking[self.result] < result_ranking[other.result]
+        # A status ESPN adds later ranks with pending bids instead of crashing
+        left_rank = result_ranking.get(self.result, 0)
+        right_rank = result_ranking.get(other.result, 0)
+        if left_rank != right_rank:
+            return left_rank < right_rank
         else:
             # sort by bid amount
             left = self.amount if self.amount is not None else 0

@@ -137,6 +137,9 @@ class Player(object):
     def nine_cat_averages(self) -> Dict[str, float]:
         return {
             k: round(v, (3 if k in {"FG%", "FT%"} else 1))
-            for k, v in self.stats.get(f"{self.year}_total", {}).get("avg", {}).items()
+            # avg is None when ESPN sends season totals without averages
+            for k, v in (
+                self.stats.get(f"{self.year}_total", {}).get("avg") or {}
+            ).items()
             if k in NINE_CAT_STATS
         }
