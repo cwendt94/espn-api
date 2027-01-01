@@ -2,7 +2,7 @@ import datetime
 import time
 import json
 import math
-from typing import List, Set, Tuple, Union
+from typing import Any, List, Set, Tuple, Union, Optional
 
 from ..base_league import BaseLeague
 from .team import Team
@@ -47,7 +47,8 @@ class League(BaseLeague):
         )
 
         self.scoring_type = None
-        self._box_score_class = None
+        # One of the ScoreTypes classes, picked from the league's scoring type
+        self._box_score_class: Any = None
 
         if fetch_league:
             self.fetch_league()
@@ -88,7 +89,7 @@ class League(BaseLeague):
         )
         return standings
 
-    def scoreboard(self, matchupPeriod: int = None) -> List[Matchup]:
+    def scoreboard(self, matchupPeriod: Optional[int] = None) -> List[Matchup]:
         """Returns list of matchups for a given matchup period"""
         if not matchupPeriod:
             matchupPeriod = self.currentMatchupPeriod
@@ -115,10 +116,10 @@ class League(BaseLeague):
 
     def transactions(
         self,
-        types: Set[str] = None,
-        scoring_period: int = None,
+        types: Optional[Set[str]] = None,
+        scoring_period: Optional[int] = None,
         fill_trade_items: bool = False,
-        player_ids: List[int] = None,
+        player_ids: Optional[List[int]] = None,
         fill_from: str = "week",
     ) -> List[Transaction]:
         """Returns a list of transactions for a given scoring period.
@@ -162,13 +163,13 @@ class League(BaseLeague):
         return transactions
 
     def recent_activity(
-        self, size: int = 25, msg_type: str = None, offset: int = 0
+        self, size: int = 25, msg_type: Optional[str] = None, offset: int = 0
     ) -> List[Activity]:
         """Returns a list of recent league activities (Add, Drop, Trade)"""
         if self.year < 2019:
             raise Exception("Cant use recent activity before 2019")
 
-        msg_types = [178, 180, 179, 239, 181, 244]
+        msg_types: List[Union[int, str]] = [178, 180, 179, 239, 181, 244]
         if msg_type in ACTIVITY_MAP:
             msg_types = [ACTIVITY_MAP[msg_type]]
         params = {"view": "kona_league_communication"}
@@ -197,10 +198,10 @@ class League(BaseLeague):
 
     def free_agents(
         self,
-        week: int = None,
+        week: Optional[int] = None,
         size: int = 50,
-        position: str = None,
-        position_id: int = None,
+        position: Optional[str] = None,
+        position_id: Optional[int] = None,
     ) -> List[Player]:
         """Returns a List of Free Agents for a Given Week\n
         Should only be used with most recent season"""
@@ -241,7 +242,7 @@ class League(BaseLeague):
         return [Player(player, self.year) for player in players]
 
     def box_scores(
-        self, matchup_period: int = None, scoring_period: int = None
+        self, matchup_period: Optional[int] = None, scoring_period: Optional[int] = None
     ) -> List[BoxScore]:
         """Returns list of box score for a given matchup or scoring period.
 
@@ -292,8 +293,8 @@ class League(BaseLeague):
         return box_data
 
     def player_info(
-        self, name: str = None, playerId: Union[int, list] = None
-    ) -> Union[Player, List[Player]]:
+        self, name: Optional[str] = None, playerId: Optional[Union[int, list]] = None
+    ) -> Optional[Union[Player, List[Player]]]:
         """Returns Player class if name or playerId found"""
         if name and name in self.player_map:
             playerId = self.player_map[name]
@@ -323,6 +324,7 @@ class League(BaseLeague):
                 )
                 for player in data["players"]
             ]
+        return None
 
     def refresh(self):
         """Gets latest league data without re-fetching all players"""

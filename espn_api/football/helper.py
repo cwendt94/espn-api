@@ -5,7 +5,7 @@ from typing import Callable, Dict, List, Tuple
 def build_division_record_dict(team_data_list: List[Dict]) -> Dict:
     """Create a DataFrame with each team's divisional record."""
     # Create a dictionary with each team's divisional record
-    div_outcomes = {
+    div_outcomes: Dict[int, Dict[str, float]] = {
         team_data["team_id"]: {"wins": 0, "divisional_games": 0}
         for team_data in team_data_list
     }
@@ -40,7 +40,7 @@ def build_division_record_dict(team_data_list: List[Dict]) -> Dict:
 def build_h2h_dict(team_data_list: List[Dict]) -> Dict:
     """Create a dictionary with each team's divisional record."""
     # Create a dictionary with each team's head to head record
-    h2h_outcomes = {
+    h2h_outcomes: Dict[int, Dict[int, Dict[str, float]]] = {
         team_data["team_id"]: {
             opp["team_id"]: {"h2h_wins": 0, "h2h_games": 0}
             for opp in team_data_list
@@ -193,7 +193,7 @@ def sort_team_data_list(
     team_data_list = tiebreaker_function(team_data_list)
 
     # Loop through each remaining unique tiebreaker value to see if ties remain
-    sorted_team_data_list = []
+    sorted_team_data_list: List[Dict] = []
     for val in sorted(
         set([team_data[tiebreaker_col] for team_data in team_data_list]),
         reverse=True,

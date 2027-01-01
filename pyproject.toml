@@ -54,5 +54,5 @@ line-length = 88
 target-version = ["py38"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.10"
 ignore_missing_imports = true

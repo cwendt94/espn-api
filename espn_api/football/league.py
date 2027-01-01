@@ -1,6 +1,7 @@
 import json
 import random
-from typing import Callable, Dict, List, Set, Tuple, Union
+from datetime import datetime
+from typing import Callable, Dict, List, Set, Tuple, Union, Optional
 
 from ..base_league import BaseLeague
 from .team import Team
@@ -276,13 +277,13 @@ class League(BaseLeague):
         return least_tup[0]
 
     def recent_activity(
-        self, size: int = 25, msg_type: str = None, offset: int = 0
+        self, size: int = 25, msg_type: Optional[str] = None, offset: int = 0
     ) -> List[Activity]:
         """Returns a list of recent league activities (Add, Drop, Trade)"""
         if self.year < 2019:
             raise Exception("Cant use recent activity before 2019")
 
-        msg_types = [178, 180, 179, 239, 181, 244]
+        msg_types: List[Union[int, str]] = [178, 180, 179, 239, 181, 244]
         if msg_type in ACTIVITY_MAP:
             msg_types = [ACTIVITY_MAP[msg_type]]
         params = {"view": "kona_league_communication"}
@@ -310,7 +311,7 @@ class League(BaseLeague):
 
         return activity
 
-    def scoreboard(self, week: int = None) -> List[Matchup]:
+    def scoreboard(self, week: Optional[int] = None) -> List[Matchup]:
         """Returns list of matchups for a given week"""
         if not week:
             week = self.current_week
@@ -337,7 +338,7 @@ class League(BaseLeague):
         return matchups
 
     def box_scores(
-        self, week: int = None, player_team_cache: dict = None
+        self, week: Optional[int] = None, player_team_cache: Optional[dict] = None
     ) -> List[BoxScore]:
         """Returns list of box score for a given week\n
         Should only be used with most recent season\n
@@ -389,7 +390,7 @@ class League(BaseLeague):
                     matchup.away_team = team
         return box_data
 
-    def power_rankings(self, week: int = None):
+    def power_rankings(self, week: Optional[int] = None):
         """Return power rankings for any week"""
 
         if not week or week <= 0 or week > self.current_week:
@@ -411,10 +412,10 @@ class League(BaseLeague):
 
     def free_agents(
         self,
-        week: int = None,
+        week: Optional[int] = None,
         size: int = 50,
-        position: str = None,
-        position_id: int = None,
+        position: Optional[str] = None,
+        position_id: Optional[int] = None,
     ) -> List[Player]:
         """Returns a List of Free Agents for a Given Week\n
         Should only be used with most recent season"""
@@ -461,8 +462,8 @@ class League(BaseLeague):
         ]
 
     def player_info(
-        self, name: str = None, playerId: Union[int, list] = None
-    ) -> Union[Player, List[Player]]:
+        self, name: Optional[str] = None, playerId: Optional[Union[int, list]] = None
+    ) -> Optional[Union[Player, List[Player]]]:
         """Returns Player class if name found"""
 
         if name:
@@ -493,8 +494,9 @@ class League(BaseLeague):
                 )
                 for player in data["players"]
             ]
+        return None
 
-    def message_board(self, msg_types: List[str] = None):
+    def message_board(self, msg_types: Optional[List[str]] = None):
         """Returns a list of league messages"""
         data = self.espn_request.get_league_message_board(msg_types)
 
@@ -508,10 +510,10 @@ class League(BaseLeague):
 
     def transactions(
         self,
-        scoring_period: int = None,
+        scoring_period: Optional[int] = None,
         types: Set[str] = {"FREEAGENT", "WAIVER", "WAIVER_ERROR"},
         fill_trade_items: bool = False,
-        player_ids: List[int] = None,
+        player_ids: Optional[List[int]] = None,
         fill_from: str = "week",
     ) -> List[Transaction]:
         """Returns a list of recent transactions.
@@ -555,7 +557,7 @@ class League(BaseLeague):
         )
         return transactions
 
-    def offers_report(self, week: int = None) -> List[Offer]:
+    def offers_report(self, week: Optional[int] = None) -> List[Offer]:
         """Returns a list of all waiver/free agent auction offers sorted by timestamp and bid amount"""
 
         data = self._get_offers(week)
@@ -579,7 +581,7 @@ class League(BaseLeague):
                             break
 
         # Group bids by report_time
-        reports = {}
+        reports: Dict[Optional[datetime], List[Offer]] = {}
         for bid in bids:
             if bid.dateTime not in reports:
                 reports[bid.dateTime] = []

@@ -2,7 +2,12 @@ import requests
 import json
 from .constant import FANTASY_BASE_ENDPOINT, NEWS_BASE_ENDPOINT, FANTASY_SPORTS
 from ..utils.logger import Logger
-from typing import List
+from typing import Any, Dict, List, Optional
+
+# Shapes used for ESPN request inputs and JSON responses.
+JSONDict = Dict[str, Any]
+Params = Dict[str, Any]
+Headers = Dict[str, str]
 
 
 class ESPNAccessDenied(Exception):
@@ -23,9 +28,9 @@ class EspnFantasyRequests(object):
         sport: str,
         year: int,
         league_id: int,
-        cookies: dict = None,
-        logger: Logger = None,
-    ):
+        cookies: Optional[Dict[str, str]] = None,
+        logger: Optional[Logger] = None,
+    ) -> None:
         if sport not in FANTASY_SPORTS:
             raise Exception(
                 f"Unknown sport: {sport}, available options are {FANTASY_SPORTS.keys()}"
@@ -53,8 +58,12 @@ class EspnFantasyRequests(object):
             )
 
     def checkRequestStatus(
-        self, status: int, extend: str = "", params: dict = None, headers: dict = None
-    ) -> dict:
+        self,
+        status: int,
+        extend: str = "",
+        params: Optional[Params] = None,
+        headers: Optional[Headers] = None,
+    ) -> Optional[JSONDict]:
         """Handles ESPN API response status codes and endpoint format switching"""
         if status == 401:
             # Try the alternate endpoint without changing state until it succeeds.
@@ -73,7 +82,7 @@ class EspnFantasyRequests(object):
             )
 
             if r.status_code == 200:
-                response = r.json()
+                response: JSONDict = r.json()
                 self.LEAGUE_ENDPOINT = alternate_endpoint
                 return response
 
@@ -103,14 +112,19 @@ class EspnFantasyRequests(object):
         # If no issues with the status code, return None
         return None
 
-    def league_get(self, params: dict = None, headers: dict = None, extend: str = ""):
+    def league_get(
+        self,
+        params: Optional[Params] = None,
+        headers: Optional[Headers] = None,
+        extend: str = "",
+    ) -> JSONDict:
         endpoint = self.LEAGUE_ENDPOINT + extend
         r = requests.get(endpoint, params=params, headers=headers, cookies=self.cookies)
         alternate_response = self.checkRequestStatus(
             r.status_code, extend=extend, params=params, headers=headers
         )
 
-        response = alternate_response if alternate_response else r.json()
+        response: Any = alternate_response if alternate_response else r.json()
 
         if self.logger:
             self.logger.log_request(
@@ -122,7 +136,12 @@ class EspnFantasyRequests(object):
 
         return response[0] if isinstance(response, list) else response
 
-    def get(self, params: dict = None, headers: dict = None, extend: str = ""):
+    def get(
+        self,
+        params: Optional[Params] = None,
+        headers: Optional[Headers] = None,
+        extend: str = "",
+    ) -> Any:
         endpoint = self.ENDPOINT + extend
         r = requests.get(endpoint, params=params, headers=headers, cookies=self.cookies)
         if r.status_code == 404:
@@ -137,7 +156,12 @@ class EspnFantasyRequests(object):
             )
         return r.json()
 
-    def news_get(self, params: dict = None, headers: dict = None, extend: str = ""):
+    def news_get(
+        self,
+        params: Optional[Params] = None,
+        headers: Optional[Headers] = None,
+        extend: str = "",
+    ) -> Any:
         endpoint = self.NEWS_ENDPOINT + extend
         r = requests.get(endpoint, params=params, headers=headers, cookies=self.cookies)
 
@@ -147,19 +171,19 @@ class EspnFantasyRequests(object):
             )
         return r.json()
 
-    def get_league(self):
+    def get_league(self) -> JSONDict:
         """Gets all of the leagues initial data (teams, roster, matchups, settings)"""
         params = {"view": ["mTeam", "mRoster", "mMatchup", "mSettings", "mStandings"]}
         data = self.league_get(params=params)
         return data
 
-    def get_pro_schedule(self):
+    def get_pro_schedule(self) -> JSONDict:
         """Gets the current sports professional team schedules"""
         params = {"view": "proTeamSchedules_wl"}
         data = self.get(params=params)
         return data
 
-    def get_pro_players(self):
+    def get_pro_players(self) -> List[JSONDict]:
         """Gets the current sports professional players"""
         params = {"view": "players_wl"}
         filters = {"filterActive": {"value": True}}
@@ -167,7 +191,7 @@ class EspnFantasyRequests(object):
         data = self.get(extend="/players", params=params, headers=headers)
         return data
 
-    def get_league_draft(self):
+    def get_league_draft(self) -> JSONDict:
         """Gets the leagues draft"""
         params = {
             "view": "mDraftDetail",
@@ -175,12 +199,14 @@ class EspnFantasyRequests(object):
         data = self.league_get(params=params)
         return data
 
-    def get_league_message_board(self, msg_types=None):
+    def get_league_message_board(
+        self, msg_types: Optional[List[str]] = None
+    ) -> JSONDict:
         """Gets league message board and can filter by msg types"""
         params = {"view": "kona_league_messageboard"}
-        headers = None
+        headers: Optional[Headers] = None
         if msg_types is not None:
-            filters = {"topicsByType": {}}
+            filters: Dict[str, Dict[str, Any]] = {"topicsByType": {}}
             base_filter = {"sortMessageDate": {"sortPriority": 1, "sortAsc": False}}
             for msg_type in msg_types:
                 filters["topicsByType"][msg_type] = base_filter
@@ -191,7 +217,7 @@ class EspnFantasyRequests(object):
         data = self.get(params=params, extend=extend, headers=headers)
         return data
 
-    def get_league_offers(self, week: int):
+    def get_league_offers(self, week: int) -> JSONDict:
         """Gets the league offers reports"""
         params = {"scoringPeriodId": week, "view": "mTransactions2"}
 
@@ -207,8 +233,8 @@ class EspnFantasyRequests(object):
         self,
         playerIds: List[int],
         max_scoring_period: int,
-        additional_filters: List = None,
-    ):
+        additional_filters: Optional[List[str]] = None,
+    ) -> JSONDict:
         """Gets the player card"""
         params = {"view": "kona_playercard"}
 
@@ -232,8 +258,8 @@ class EspnFantasyRequests(object):
 
     def get_player_pool_ids(self, week: int, page_size: int = 500) -> List[int]:
         """Player ids in the league pool (rostered, FA, waivers) for card fetches."""
-        found = []
-        seen = set()
+        found: List[int] = []
+        seen: set[int] = set()
         offset = 0
         while True:
             filters = {
@@ -264,7 +290,7 @@ class EspnFantasyRequests(object):
         return found
 
     @staticmethod
-    def _player_wrap_id(wrap):
+    def _player_wrap_id(wrap: Any) -> Optional[int]:
         if not isinstance(wrap, dict):
             return None
         player_id = wrap.get("id")
@@ -277,7 +303,7 @@ class EspnFantasyRequests(object):
                 return inner_id
         return None
 
-    def get_player_news(self, playerId):
+    def get_player_news(self, playerId: int) -> JSONDict:
         """Gets the player news"""
         params = {"playerId": playerId}
         data = self.news_get(params=params)
