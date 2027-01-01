@@ -514,3 +514,23 @@ class PlayerMiscTest(TestCase):
                 data["proTeamId"] = pro_id
                 player = Player(data, year=2021)
                 self.assertEqual(player.proTeam, pro_name)
+
+
+class PlayerStatMergeTest(TestCase):
+    def test_actual_and_projected_rows_merge_and_unknown_splits_are_skipped(self):
+        stats = [
+            _make_stat(0, applied_total=12.0),
+            _make_stat(0, stat_source_id=1, applied_total=15.5),
+            _make_stat(4, applied_total=99.0),
+        ]
+        player = Player(_make_player_data(player_extras={"stats": stats}), year=2021)
+
+        season = player.stats_splits["season"][0]
+        self.assertEqual(season["points"], 12.0)
+        self.assertEqual(season["projected_points"], 15.5)
+        self.assertEqual(player.stats[0]["points"], 12.0)
+        self.assertEqual(player.stats[0]["projected_points"], 15.5)
+        self.assertEqual(player.total_points, 12.0)
+        # Split type 4 isn't one the library knows, so only the season split is filled.
+        filled = {label for label, rows in player.stats_splits.items() if rows}
+        self.assertEqual(filled, {"season"})
