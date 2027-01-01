@@ -745,6 +745,17 @@ class LeagueTest(TestCase):
         self.assertEqual(league.espn_request.cookies["espn_s2"], "cookie1")
         self.assertEqual(league.espn_request.cookies["SWID"], "cookie2")
 
+    @mock.patch.object(League, "_fetch_league")
+    def test_player_info_no_player_cards(self, mock_fetch_league):
+        league = League(league_id=1234, year=2019)
+        league.finalScoringPeriod = 18
+        league.espn_request = mock.MagicMock()
+        league.espn_request.get_player_card.return_value = {"players": []}
+
+        with mock.patch.object(League, "_get_all_pro_schedule", return_value={}):
+            self.assertIsNone(league.player_info(playerId=1001))
+        league.espn_request.get_player_card.assert_called_once_with([1001], 18)
+
     @requests_mock.Mocker()
     def test_player_info(self, m):
         self.mock_setUp(m)

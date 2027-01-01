@@ -1,3 +1,5 @@
+from typing import Dict, Union
+
 POSITION_MAP = {
     0: "QB",
     1: "TQB",
@@ -101,7 +103,8 @@ PRO_TEAM_MAP = {
     34: "HOU",
 }
 
-ACTIVITY_MAP = {
+# Maps message type id -> label, and short label -> message type id
+ACTIVITY_MAP: Dict[Union[int, str], Union[int, str]] = {
     178: "FA ADDED",
     180: "WAIVER ADDED",
     179: "DROPPED",

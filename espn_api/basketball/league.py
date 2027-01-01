@@ -1,5 +1,5 @@
 import json
-from typing import List, Set, Union
+from typing import List, Set, Union, Optional
 
 from ..base_league import BaseLeague
 from .team import Team
@@ -88,7 +88,7 @@ class League(BaseLeague):
         )
         return standings
 
-    def scoreboard(self, matchupPeriod: int = None) -> List[Matchup]:
+    def scoreboard(self, matchupPeriod: Optional[int] = None) -> List[Matchup]:
         """Returns list of matchups for a given matchup period"""
         if not matchupPeriod:
             matchupPeriod = self.currentMatchupPeriod
@@ -114,13 +114,17 @@ class League(BaseLeague):
         return matchups
 
     def recent_activity(
-        self, size: int = 25, msg_type: str = None, offset: int = 0, include_moved=False
+        self,
+        size: int = 25,
+        msg_type: Optional[str] = None,
+        offset: int = 0,
+        include_moved=False,
     ) -> List[Activity]:
         """Returns a list of recent league activities (Add, Drop, Trade)"""
         if self.year < 2019:
             raise Exception("Cant use recent activity before 2019")
 
-        msg_types = [178, 180, 179, 239, 181, 244, 188]
+        msg_types: List[Union[int, str]] = [178, 180, 179, 239, 181, 244, 188]
         if msg_type in ACTIVITY_MAP:
             msg_types = [ACTIVITY_MAP[msg_type]]
         params = {"view": "kona_league_communication"}
@@ -152,10 +156,10 @@ class League(BaseLeague):
 
     def transactions(
         self,
-        scoring_period: int = None,
+        scoring_period: Optional[int] = None,
         types: Set[str] = {"FREEAGENT", "WAIVER", "WAIVER_ERROR"},
         fill_trade_items: bool = False,
-        player_ids: List[int] = None,
+        player_ids: Optional[List[int]] = None,
         fill_from: str = "week",
     ) -> List[Transaction]:
         """Returns a list of recent transactions.
@@ -197,10 +201,10 @@ class League(BaseLeague):
 
     def free_agents(
         self,
-        week: int = None,
+        week: Optional[int] = None,
         size: int = 50,
-        position: str = None,
-        position_id: int = None,
+        position: Optional[str] = None,
+        position_id: Optional[int] = None,
     ) -> List[Player]:
         """Returns a List of Free Agents for a Given Week\n
         Should only be used with most recent season"""
@@ -242,8 +246,8 @@ class League(BaseLeague):
 
     def box_scores(
         self,
-        matchup_period: int = None,
-        scoring_period: int = None,
+        matchup_period: Optional[int] = None,
+        scoring_period: Optional[int] = None,
         matchup_total: bool = True,
     ) -> List[BoxScore]:
         """Returns list of box score for a given matchup or scoring period"""
@@ -295,8 +299,11 @@ class League(BaseLeague):
         return box_data
 
     def player_info(
-        self, name: str = None, playerId: Union[int, list] = None, include_news=False
-    ) -> Union[Player, List[Player]]:
+        self,
+        name: Optional[str] = None,
+        playerId: Optional[Union[int, list]] = None,
+        include_news=False,
+    ) -> Optional[Union[Player, List[Player]]]:
         """Returns Player class if name found"""
 
         if name:
@@ -334,3 +341,4 @@ class League(BaseLeague):
                 )
                 for player in data["players"]
             ]
+        return None

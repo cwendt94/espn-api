@@ -1,5 +1,5 @@
 from abc import ABC
-from typing import List, Tuple
+from typing import Any, Dict, List, Tuple, Optional
 
 from .base_settings import BaseSettings
 from .base_pick import BasePick
@@ -28,10 +28,11 @@ class BaseLeague(ABC):
         self.logger = Logger(name=f"{sport} league", debug=debug)
         self.league_id = league_id
         self.year = year
-        self.teams = []
-        self.members = []
-        self.draft = []
-        self.player_map = {}
+        self.teams: List[Any] = []
+        self.members: List[Dict[str, Any]] = []
+        self.draft: List[BasePick] = []
+        # Maps player id -> name and name -> id
+        self.player_map: Dict[Any, Any] = {}
 
         cookies = None
         if espn_s2 and swid:
@@ -148,7 +149,7 @@ class BaseLeague(ABC):
             if player["fullName"] not in self.player_map:
                 self.player_map[player["fullName"]] = player["id"]
 
-    def _get_pro_schedule(self, scoringPeriodId: int = None):
+    def _get_pro_schedule(self, scoringPeriodId: Optional[int] = None):
         data = self.espn_request.get_pro_schedule()
 
         pro_teams = data["settings"]["proTeams"]
@@ -179,7 +180,7 @@ class BaseLeague(ABC):
             pro_team_schedule[team["id"]] = pro_game
         return pro_team_schedule
 
-    def _get_offers(self, week: int = None):
+    def _get_offers(self, week: Optional[int] = None):
         """Returns a list of free agent auction bids"""
         if week is None:
             bids = []
@@ -203,7 +204,7 @@ class BaseLeague(ABC):
         )
         return standings
 
-    def get_team_data(self, team_id: int) -> List:
+    def get_team_data(self, team_id: int) -> Any:
         for team in self.teams:
             if team_id == team.team_id:
                 return team

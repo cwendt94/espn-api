@@ -1,3 +1,5 @@
+from typing import Dict, Union
+
 # Maps defaultPositionId (a player's natural position) to a position string.
 # This is a DIFFERENT numbering system from lineupSlotId (see POSITION_MAP).
 DEFAULT_POSITION_MAP = {
@@ -291,7 +293,8 @@ BATTER_POSITIONS = {
     "1B/3B",
 }
 
-ACTIVITY_MAP = {
+# Maps message type id -> label, and short label -> message type id
+ACTIVITY_MAP: Dict[Union[int, str], Union[int, str]] = {
     178: "FA ADDED",
     180: "WAIVER ADDED",
     179: "DROPPED",
