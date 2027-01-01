@@ -534,8 +534,9 @@ class League(BaseLeague):
         if not scoring_period:
             scoring_period = self.scoringPeriodId
 
-        if types > TRANSACTION_TYPES:
-            raise Exception("Invalid transaction type")
+        invalid_types = set(types) - TRANSACTION_TYPES
+        if invalid_types:
+            raise Exception(f"Invalid transaction type: {sorted(invalid_types)}")
 
         params = {
             "view": "mTransactions2",

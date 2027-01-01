@@ -340,3 +340,32 @@ class PlayerTest(TestCase):
         player = Player(nested_data, 2023)
         self.assertEqual(player.name, "Test Player")
         self.assertEqual(player.playerId, 1234)
+
+    def test_nine_cat_averages_without_season_averages_is_empty(self):
+        """ESPN can send season totals with no averageStats"""
+        stats = [
+            {
+                "id": "002023",
+                "seasonId": 2023,
+                "scoringPeriodId": 0,
+                "stats": {"0": 500},
+            }
+        ]
+        player = Player(_make_player_data(stats=stats), 2023)
+
+        self.assertIsNone(player.stats["2023_total"]["avg"])
+        self.assertEqual(player.nine_cat_averages, {})
+
+    def test_nine_cat_averages_keep_only_nine_cat_stats(self):
+        stats = [
+            {
+                "id": "002023",
+                "seasonId": 2023,
+                "scoringPeriodId": 0,
+                "stats": {"0": 500, "19": 0.4876},
+                "averageStats": {"0": 25.33, "19": 0.48765, "42": 10},
+            }
+        ]
+        player = Player(_make_player_data(stats=stats), 2023)
+
+        self.assertEqual(player.nine_cat_averages, {"PTS": 25.3, "FG%": 0.488})

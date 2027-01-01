@@ -104,3 +104,15 @@ class OfferTest(TestCase):
 
         ordered = sorted([first, second])
         self.assertEqual([offer.result for offer in ordered], ["Canceled", "Canceled"])
+
+    def test_unknown_status_sorts_with_pending_bids(self):
+        unknown = self._make_offer(status="FAILED_SOMETHING_NEW", bid_amount=30)
+        processed = self._make_offer(status="EXECUTED", bid_amount=5)
+        outbid = self._make_offer(status="FAILED_INVALIDPLAYERSOURCE", bid_amount=10)
+
+        ordered = sorted([processed, unknown, outbid])
+
+        self.assertEqual(
+            [offer.result for offer in ordered],
+            ["FAILED_SOMETHING_NEW", "Outbid", "Processed"],
+        )
