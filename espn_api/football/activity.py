@@ -1,10 +1,19 @@
+from typing import Any, Callable, Dict, List, Tuple
+
 from .constant import ACTIVITY_MAP
 
 
 class Activity(object):
-    def __init__(self, data, player_map, get_team_data, player_info):
-        self.actions = []  # List of tuples (Team, action, Player)
-        self.date = data["date"]
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        player_map: Dict[Any, Any],
+        get_team_data: Callable[[Any], Any],
+        player_info: Callable[..., Any],
+    ) -> None:
+        # List of tuples (Team, action, Player, bid amount)
+        self.actions: List[Tuple[Any, Any, Any, Any]] = []
+        self.date: int = data["date"]
         for msg in data["messages"]:
             msg_id = msg["messageTypeId"]
 
@@ -13,7 +22,7 @@ class Activity(object):
                 from_team = get_team_data(msg["from"])
                 to_team = get_team_data(msg.get("to"))
 
-                player = None
+                player: Any = None
                 if from_team:
                     for team_player in from_team.roster:
                         if team_player.playerId == msg["targetId"]:
@@ -35,10 +44,10 @@ class Activity(object):
                 continue
 
             # Non-trade messages
-            team = ""
-            action = "UNKNOWN"
+            team: Any = ""
+            action: Any = "UNKNOWN"
             player = None
-            bid_amount = 0
+            bid_amount: Any = 0
             if msg_id == 239:
                 team = get_team_data(msg["for"])
             else:
@@ -58,7 +67,7 @@ class Activity(object):
                 player = msg.get("targetId", "Unknown")
             self.actions.append((team, action, player, bid_amount))
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             "Activity("
             + " ".join("(%s,%s,%s)" % tup[0:3] for tup in self.actions)

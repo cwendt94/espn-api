@@ -1,7 +1,7 @@
 import json
 import random
 from datetime import datetime
-from typing import Callable, Dict, List, Set, Tuple, Union, Optional
+from typing import Any, Callable, Dict, List, Set, Tuple, Union, Optional
 
 from ..base_league import BaseLeague
 from .team import Team
@@ -33,11 +33,11 @@ class League(BaseLeague):
         self,
         league_id: int,
         year: int,
-        espn_s2=None,
-        swid=None,
-        fetch_league=True,
-        debug=False,
-    ):
+        espn_s2: Optional[str] = None,
+        swid: Optional[str] = None,
+        fetch_league: bool = True,
+        debug: bool = False,
+    ) -> None:
         super().__init__(
             league_id=league_id,
             year=year,
@@ -50,18 +50,20 @@ class League(BaseLeague):
         if fetch_league:
             self.fetch_league()
 
-    def fetch_league(self):
+    def fetch_league(self) -> None:
         self._fetch_league()
 
-    def _fetch_league(self):
+    # Loads the whole league (settings, players, teams and draft), so it
+    # takes no settings class and returns nothing, unlike BaseLeague's.
+    def _fetch_league(self) -> None:  # type: ignore[override]
         data = super()._fetch_league(SettingsClass=Settings)
 
-        self.nfl_week = data["status"]["latestScoringPeriod"]
+        self.nfl_week: int = data["status"]["latestScoringPeriod"]
         self._fetch_players()
         self._fetch_teams(data)
         super()._fetch_draft()
 
-    def _fetch_teams(self, data):
+    def _fetch_teams(self, data: Dict[str, Any]) -> None:  # type: ignore[override]
         """Fetch teams in league"""
         pro_schedule = self._get_all_pro_schedule()
         super()._fetch_teams(data, TeamClass=Team, pro_schedule=pro_schedule)
@@ -80,7 +82,7 @@ class League(BaseLeague):
                 mov = team.scores[week] - opponent.scores[week]
                 team.mov.append(mov)
 
-    def _get_positional_ratings(self, week: int):
+    def _get_positional_ratings(self, week: int) -> Dict[str, Dict[str, int]]:
         params = {
             "view": "mPositionalRatings",
             "scoringPeriodId": week,
@@ -88,22 +90,24 @@ class League(BaseLeague):
         data = self.espn_request.league_get(params=params)
         ratings = data.get("positionAgainstOpponent", {}).get("positionalRatings", {})
 
-        positional_ratings = {}
+        positional_ratings: Dict[str, Dict[str, int]] = {}
         for pos, rating in ratings.items():
-            teams_rating = {}
+            teams_rating: Dict[str, int] = {}
             for team, data in rating["ratingsByOpponent"].items():
                 teams_rating[team] = data["rank"]
             positional_ratings[pos] = teams_rating
         return positional_ratings
 
-    def refresh(self):
+    def refresh(self) -> None:
         """Gets latest league data. This can be used instead of creating a new League class each week"""
         data = super()._fetch_league(SettingsClass=Settings)
 
         self.nfl_week = data["status"]["latestScoringPeriod"]
         self._fetch_teams(data)
 
-    def refresh_draft(self, refresh_players=False, refresh_teams=False):
+    def refresh_draft(
+        self, refresh_players: bool = False, refresh_teams: bool = False
+    ) -> None:
         # Refresh players and teams first so picks use current names and Team objects
         if refresh_players:
             self._fetch_players()
@@ -390,13 +394,13 @@ class League(BaseLeague):
                     matchup.away_team = team
         return box_data
 
-    def power_rankings(self, week: Optional[int] = None):
+    def power_rankings(self, week: Optional[int] = None) -> List[Tuple[str, Team]]:
         """Return power rankings for any week"""
 
         if not week or week <= 0 or week > self.current_week:
             week = self.current_week
         # calculate win for every week
-        win_matrix = []
+        win_matrix: List[List[int]] = []
         teams_sorted = sorted(self.teams, key=lambda x: x.team_id, reverse=False)
 
         for team in teams_sorted:
@@ -496,12 +500,14 @@ class League(BaseLeague):
             ]
         return None
 
-    def message_board(self, msg_types: Optional[List[str]] = None):
+    def message_board(
+        self, msg_types: Optional[List[str]] = None
+    ) -> List[Dict[str, Any]]:
         """Returns a list of league messages"""
         data = self.espn_request.get_league_message_board(msg_types)
 
         msg_topics = list(data.get("topicsByType", {}).keys())
-        messages = []
+        messages: List[Dict[str, Any]] = []
         for topic in msg_topics:
             msgs = data["topicsByType"][topic]
             for msg in msgs:

@@ -65,6 +65,7 @@ module = [
     "espn_api.base_offer",
     "espn_api.base_pick",
     "espn_api.base_settings",
+    "espn_api.football.*",
     "espn_api.requests.*",
     "espn_api.utils.*",
 ]

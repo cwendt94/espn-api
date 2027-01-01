@@ -3,29 +3,37 @@ from .transaction import Transaction
 from .utils import json_parsing
 from ..utils.trade_fill import player_transactions
 from datetime import datetime
+from typing import Any, Callable, Dict, List, Optional
 
 
 class Player(object):
     """Player are part of team"""
 
     def __init__(
-        self, data, year, pro_team_schedule=None, player_map=None, get_team_data=None
-    ):
-        self.name = json_parsing(data, "fullName")
-        self.playerId = json_parsing(data, "id")
-        self.posRank = json_parsing(data, "positionalRanking")
-        self.eligibleSlots = [
+        self,
+        data: Dict[str, Any],
+        year: int,
+        pro_team_schedule: Optional[Dict[int, Any]] = None,
+        player_map: Optional[Dict[Any, Any]] = None,
+        get_team_data: Optional[Callable[[Any], Any]] = None,
+    ) -> None:
+        self.name: str = json_parsing(data, "fullName")
+        self.playerId: int = json_parsing(data, "id")
+        self.posRank: int = json_parsing(data, "positionalRanking")
+        self.eligibleSlots: List[str] = [
             POSITION_MAP[pos] for pos in json_parsing(data, "eligibleSlots")
         ]
-        self.acquisitionType = json_parsing(data, "acquisitionType")
-        self.proTeam = PRO_TEAM_MAP[json_parsing(data, "proTeamId")]
-        self.jersey = json_parsing(data, "jersey")
-        self.injuryStatus = json_parsing(data, "injuryStatus")
-        self.onTeamId = json_parsing(data, "onTeamId")
-        self.lineupSlot = POSITION_MAP.get(data.get("lineupSlotId"), "")
-        self.position = ""
-        self.stats = {}
-        self.schedule = {}
+        self.acquisitionType: str = json_parsing(data, "acquisitionType")
+        self.proTeam: str = PRO_TEAM_MAP[json_parsing(data, "proTeamId")]
+        self.jersey: str = json_parsing(data, "jersey")
+        self.injuryStatus: str = json_parsing(data, "injuryStatus")
+        self.onTeamId: int = json_parsing(data, "onTeamId")
+        self.lineupSlot: str = POSITION_MAP.get(data.get("lineupSlotId"), "")
+        self.position: str = ""
+        # Stats by scoring period (0 holds season totals)
+        self.stats: Dict[int, Dict[str, Any]] = {}
+        # Pro opponent and game date by scoring period
+        self.schedule: Dict[str, Dict[str, Any]] = {}
 
         # Get players main position
         for pos in json_parsing(data, "eligibleSlots"):
@@ -55,15 +63,15 @@ class Player(object):
             else data["player"]
         )
         self.injuryStatus = player.get("injuryStatus", self.injuryStatus)
-        self.injured = player.get("injured", False)
-        self.percent_owned = round(
+        self.injured: bool = player.get("injured", False)
+        self.percent_owned: float = round(
             player.get("ownership", {}).get("percentOwned", -1), 2
         )
-        self.percent_started = round(
+        self.percent_started: float = round(
             player.get("ownership", {}).get("percentStarted", -1), 2
         )
 
-        self.active_status = "bye"
+        self.active_status: str = "bye"
         player_stats = player.get("stats", [])
         for stats in player_stats:
             if stats.get("seasonId") != year or stats.get("statSplitTypeId") == 2:
@@ -111,13 +119,17 @@ class Player(object):
                     self.active_status = "inactive"
                 else:
                     self.active_status = "active"
-        self.total_points = self.stats.get(0, {}).get("points", 0)
-        self.projected_total_points = self.stats.get(0, {}).get("projected_points", 0)
-        self.avg_points = self.stats.get(0, {}).get("avg_points", 0)
-        self.projected_avg_points = self.stats.get(0, {}).get("projected_avg_points", 0)
-        self.transactions = player_transactions(
+        self.total_points: float = self.stats.get(0, {}).get("points", 0)
+        self.projected_total_points: float = self.stats.get(0, {}).get(
+            "projected_points", 0
+        )
+        self.avg_points: float = self.stats.get(0, {}).get("avg_points", 0)
+        self.projected_avg_points: float = self.stats.get(0, {}).get(
+            "projected_avg_points", 0
+        )
+        self.transactions: List[Transaction] = player_transactions(
             data, Transaction, player_map, get_team_data
         )
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Player({self.name})"

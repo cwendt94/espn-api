@@ -1,6 +1,7 @@
-from typing import Dict, Union
+from typing import Any, Dict, Set, Union
 
-POSITION_MAP = {
+# Maps lineup slot id -> position name, and position name -> slot id
+POSITION_MAP: Dict[Any, Any] = {
     0: "QB",
     1: "TQB",
     2: "RB",
@@ -45,7 +46,7 @@ POSITION_MAP = {
     "HC": 19,
 }
 
-ROSTER_POSITION_MAP = {
+ROSTER_POSITION_MAP: Dict[int, str] = {
     #TODO figure out what 0, 6, 8, and 17 represent
     0: "",
     1: "QB",
@@ -67,7 +68,7 @@ ROSTER_POSITION_MAP = {
     17: ""
 }
 
-PRO_TEAM_MAP = {
+PRO_TEAM_MAP: Dict[int, str] = {
     0: "None",
     1: "ATL",
     2: "BUF",
@@ -116,7 +117,7 @@ ACTIVITY_MAP: Dict[Union[int, str], Union[int, str]] = {
     "TRADED": 244,
 }
 
-PLAYER_STATS_MAP = {
+PLAYER_STATS_MAP: Dict[int, str] = {
     # Passing Stats
     0: "passingAttempts",  # PA
     1: "passingCompletions",  # PC
@@ -277,7 +278,7 @@ PLAYER_STATS_MAP = {
     206: "defensive2PtReturns",  # 2PTRET - TODO: figure out what the difference is between 206 and 205
 }
 
-SETTINGS_SCORING_FORMAT_MAP = {
+SETTINGS_SCORING_FORMAT_MAP: Dict[int, Dict[str, Any]] = {
     0: {"abbr": "PA", "label": "Each Pass Attempted"},
     1: {"abbr": "PC", "label": "Each Pass Completed"},
     2: {"abbr": "INC", "label": "Each Incomplete Pass"},
@@ -515,7 +516,7 @@ SETTINGS_SCORING_FORMAT_MAP = {
     234: {"abbr": "FGAY100", "label": "Every 100 FG Attempt yards"},
 }
 
-TRANSACTION_TYPES = {
+TRANSACTION_TYPES: Set[str] = {
     "DRAFT",
     "TRADE_ACCEPT",
     "WAIVER",
