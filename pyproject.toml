@@ -56,3 +56,18 @@ target-version = ["py38"]
 [tool.mypy]
 python_version = "3.10"
 ignore_missing_imports = true
+
+# Modules that are fully annotated. Keep them that way as the rest of the
+# package is typed sport by sport (see issue #708).
+[[tool.mypy.overrides]]
+module = [
+    "espn_api.base_league",
+    "espn_api.base_offer",
+    "espn_api.base_pick",
+    "espn_api.base_settings",
+    "espn_api.requests.*",
+    "espn_api.utils.*",
+]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
