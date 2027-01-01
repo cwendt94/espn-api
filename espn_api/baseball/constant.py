@@ -1,8 +1,8 @@
-from typing import Dict, Union
+from typing import Any, Dict, Set, Union
 
 # Maps defaultPositionId (a player's natural position) to a position string.
 # This is a DIFFERENT numbering system from lineupSlotId (see POSITION_MAP).
-DEFAULT_POSITION_MAP = {
+DEFAULT_POSITION_MAP: Dict[int, str] = {
     1: "SP",
     2: "C",
     3: "1B",
@@ -17,7 +17,8 @@ DEFAULT_POSITION_MAP = {
 }
 
 # Maps lineupSlotId (where a player sits in the lineup) to a slot string.
-POSITION_MAP = {
+# Maps slot id -> position name, and position name -> slot id
+POSITION_MAP: Dict[Any, Any] = {
     0: "C",
     1: "1B",
     2: "2B",
@@ -60,7 +61,7 @@ POSITION_MAP = {
     "IF": 19,
 }
 
-PRO_TEAM_MAP = {
+PRO_TEAM_MAP: Dict[int, str] = {
     0: "FA",
     1: "Bal",
     2: "Bos",
@@ -98,7 +99,7 @@ PRO_TEAM_MAP = {
 # B_ = batter stat
 # P_ = pitcher stat
 
-STATS_MAP = {
+STATS_MAP: Dict[int, str] = {
     0: "AB",
     1: "H",
     2: "AVG",
@@ -190,7 +191,7 @@ STATS_MAP = {
     99: "STARTER",
 }
 
-STAT_SPLIT_MAP = {
+STAT_SPLIT_MAP: Dict[int, str] = {
     0: "season",
     1: "last_7",
     2: "last_15",
@@ -199,7 +200,7 @@ STAT_SPLIT_MAP = {
 }
 
 # Stat IDs that apply only to pitchers
-PITCHER_ONLY_STATS = {
+PITCHER_ONLY_STATS: Set[int] = {
     32,
     33,
     34,
@@ -240,7 +241,7 @@ PITCHER_ONLY_STATS = {
 }
 
 # Stat IDs that apply only to batters (excludes shared fielding stats and games played)
-BATTER_ONLY_STATS = {
+BATTER_ONLY_STATS: Set[int] = {
     0,
     1,
     2,
@@ -276,8 +277,8 @@ BATTER_ONLY_STATS = {
 
 # Eligibility-slot names used to classify a player as a pitcher or batter
 # when filtering stats by role (e.g. dropping batter-only stats from a pitcher).
-PITCHER_POSITIONS = {"SP", "RP", "P"}
-BATTER_POSITIONS = {
+PITCHER_POSITIONS: Set[str] = {"SP", "RP", "P"}
+BATTER_POSITIONS: Set[str] = {
     "C",
     "1B",
     "2B",
@@ -306,7 +307,7 @@ ACTIVITY_MAP: Dict[Union[int, str], Union[int, str]] = {
     "TRADED": 244,
 }
 
-TRANSACTION_TYPES = {
+TRANSACTION_TYPES: Set[str] = {
     "DRAFT",
     "TRADE_ACCEPT",
     "WAIVER",

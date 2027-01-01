@@ -1,4 +1,6 @@
 from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional, Tuple
+
 from .box_player import BoxPlayer
 
 from .constant import STATS_MAP
@@ -7,8 +9,11 @@ from .constant import STATS_MAP
 class BoxScore(ABC):
     """ """
 
-    def __init__(self, data):
-        self.winner = data["winner"]
+    def __init__(self, data: Dict[str, Any]) -> None:
+        self.winner: Optional[str] = data["winner"]
+        # Team objects once the League links them (team ids before that)
+        self.home_team: Any
+        self.away_team: Any
 
         self._process_team(data["home"], True)
 
@@ -18,8 +23,10 @@ class BoxScore(ABC):
             self._process_team(None, False)
 
     @abstractmethod
-    def _process_team(self, team_data, is_home_team):
-        team = {}
+    def _process_team(
+        self, team_data: Optional[Dict[str, Any]], is_home_team: bool
+    ) -> None:
+        team: Dict[str, Any] = {}
 
         if team_data is not None:
             team["id"] = team_data["teamId"]
@@ -29,7 +36,7 @@ class BoxScore(ABC):
         else:
             self.away_team = team.get("id")
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         away_team = self.away_team or "BYE"
         home_team = self.home_team or "BYE"
         return f"Box Score({away_team} at {home_team})"
@@ -38,13 +45,21 @@ class BoxScore(ABC):
 class H2HCategoryBoxScore(BoxScore):
     """Boxscore class for head to head categories leagues"""
 
-    def __init__(self, data, pro_schedule, year, scoring_period=0):
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Tuple[int, int]],
+        year: int,
+        scoring_period: int = 0,
+    ) -> None:
         super().__init__(data)
 
-    def _process_team(self, team_data, is_home_team):
+    def _process_team(
+        self, team_data: Optional[Dict[str, Any]], is_home_team: bool
+    ) -> None:
         super()._process_team(team_data, is_home_team)
 
-        team = {}
+        team: Dict[str, Any] = {}
 
         if team_data is not None:
             team["wins"] = team_data["cumulativeScore"]["wins"]
@@ -61,22 +76,35 @@ class H2HCategoryBoxScore(BoxScore):
                 }
 
         if is_home_team:
-            self.home_wins = team["wins"]
-            self.home_losses = team["losses"]
-            self.home_ties = team["ties"]
-            self.home_stats = team["stats"]
+            self.home_wins: int = team["wins"]
+            self.home_losses: int = team["losses"]
+            self.home_ties: int = team["ties"]
+            self.home_stats: Dict[str, Dict[str, Any]] = team["stats"]
         else:
-            self.away_wins = team.get("wins")
-            self.away_losses = team.get("losses")
-            self.away_ties = team.get("ties")
-            self.away_stats = team.get("stats")
+            # None for a bye week
+            self.away_wins: Optional[int] = team.get("wins")
+            self.away_losses: Optional[int] = team.get("losses")
+            self.away_ties: Optional[int] = team.get("ties")
+            self.away_stats: Optional[Dict[str, Dict[str, Any]]] = team.get("stats")
 
 
 class H2HPointsBoxScore(BoxScore):
     """Boxscore class for head to head points leagues"""
 
-    def __init__(self, data, pro_schedule, year, scoring_period=0):
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Tuple[int, int]],
+        year: int,
+        scoring_period: int = 0,
+    ) -> None:
         super().__init__(data)
+        self.home_score: float
+        self.away_score: float
+        self.home_projected: float
+        self.away_projected: float
+        self.home_lineup: List[BoxPlayer]
+        self.away_lineup: List[BoxPlayer]
 
         self.home_team, self.home_score, self.home_projected, self.home_lineup = (
             self._get_team_data("home", data, pro_schedule, scoring_period, year)
@@ -86,11 +114,20 @@ class H2HPointsBoxScore(BoxScore):
             self._get_team_data("away", data, pro_schedule, scoring_period, year)
         )
 
-    def _process_team(self, team_data, is_home_team):
+    def _process_team(
+        self, team_data: Optional[Dict[str, Any]], is_home_team: bool
+    ) -> None:
         super()._process_team(team_data, is_home_team)
         # TODO implement setting the scores
 
-    def _get_team_data(self, team, data, pro_schedule, week, year):
+    def _get_team_data(
+        self,
+        team: str,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Tuple[int, int]],
+        week: int,
+        year: int,
+    ) -> Tuple[int, float, float, List[BoxPlayer]]:
         if team not in data:
             return (
                 0,
@@ -100,7 +137,7 @@ class H2HPointsBoxScore(BoxScore):
             )  # -1 projected score indicates no projection available (bye week / missing)
 
         team_id = data[team]["teamId"]
-        team_projected = -1
+        team_projected: float = -1
         if "totalPointsLive" in data[team]:
             team_score = round(data[team]["totalPointsLive"], 2)
             team_projected = round(data[team].get("totalProjectedPointsLive", -1), 2)
@@ -138,15 +175,21 @@ class RotoBoxScore(BoxScore):
             - lineup     : list[BoxPlayer] for the current scoring period
     """
 
-    def __init__(self, data, pro_schedule, year, scoring_period=0):
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Tuple[int, int]],
+        year: int,
+        scoring_period: int = 0,
+    ) -> None:
         # Skip BoxScore.__init__ — roto data has no winner/home/away keys.
         # Set the inherited attributes to None so callers can still access them.
         self.winner = None
         self.home_team = None
         self.away_team = None
 
-        self.matchup_period = data.get("matchupPeriodId")
-        self.teams = []
+        self.matchup_period: Optional[int] = data.get("matchupPeriodId")
+        self.teams: List[Dict[str, Any]] = []
 
         for team_data in data.get("teams", []):
             team_id = team_data["teamId"]
@@ -155,7 +198,7 @@ class RotoBoxScore(BoxScore):
                 live if live is not None else team_data.get("totalPoints", 0), 2
             )
 
-            stats = {}
+            stats: Dict[str, Dict[str, Any]] = {}
             for stat_id_str, stat_dict in (
                 team_data.get("cumulativeScore", {}).get("scoreByStat", {}).items()
             ):
@@ -182,11 +225,13 @@ class RotoBoxScore(BoxScore):
                 }
             )
 
-    def _process_team(self, team_data, is_home_team):
+    def _process_team(
+        self, team_data: Optional[Dict[str, Any]], is_home_team: bool
+    ) -> None:
         # Roto has no home/away concept — this abstract method is required by
         # the BoxScore base class but is never called (RotoBoxScore overrides
         # __init__ entirely).
         pass
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Roto Box Score(period:{self.matchup_period})"

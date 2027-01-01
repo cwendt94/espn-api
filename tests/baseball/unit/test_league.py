@@ -10,6 +10,7 @@ from espn_api.baseball.box_score import (
 )
 from espn_api.baseball.matchup import Matchup
 from espn_api.baseball.player import Player
+from espn_api.baseball.settings import Settings
 from espn_api.baseball.constant import POSITION_MAP
 from espn_api.requests.espn_requests import EspnFantasyRequests
 
@@ -512,6 +513,27 @@ class RefreshTest(TestCase):
         }
         self.league.refresh()
         mock_fetch_teams.assert_called_once()
+
+
+class FetchLeagueTest(TestCase):
+    @mock.patch("espn_api.baseball.league.BaseLeague._fetch_draft")
+    @mock.patch.object(League, "_fetch_teams")
+    @mock.patch("espn_api.baseball.league.BaseLeague._fetch_players")
+    @mock.patch("espn_api.baseball.league.BaseLeague._fetch_league")
+    def test_fetch_league_loads_settings_teams_and_scoring_class(
+        self, mock_fetch_league, mock_fetch_players, mock_fetch_teams, mock_draft
+    ):
+        data = {"settings": {"scoringSettings": {"scoringType": "ROTO"}}}
+        mock_fetch_league.return_value = data
+
+        league = League(league_id=1, year=2021)
+
+        mock_fetch_league.assert_called_once_with(SettingsClass=Settings)
+        mock_fetch_players.assert_called_once()
+        mock_fetch_teams.assert_called_once_with(data)
+        mock_draft.assert_called_once()
+        self.assertEqual(league.scoring_type, "ROTO")
+        self.assertIs(league._box_score_class, RotoBoxScore)
 
 
 class LoadRosterWeekTest(TestCase):
