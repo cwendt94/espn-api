@@ -1,5 +1,16 @@
 from abc import ABC
-from typing import Any, Dict, List, Tuple, Optional
+from typing import (
+    Any,
+    Callable,
+    Collection,
+    Dict,
+    Iterable,
+    List,
+    Optional,
+    Set,
+    Tuple,
+    Type,
+)
 
 from .base_settings import BaseSettings
 from .base_pick import BasePick
@@ -21,10 +32,10 @@ class BaseLeague(ABC):
         league_id: int,
         year: int,
         sport: str,
-        espn_s2=None,
-        swid=None,
-        debug=False,
-    ):
+        espn_s2: Optional[str] = None,
+        swid: Optional[str] = None,
+        debug: bool = False,
+    ) -> None:
         self.logger = Logger(name=f"{sport} league", debug=debug)
         self.league_id = league_id
         self.year = year
@@ -45,21 +56,24 @@ class BaseLeague(ABC):
             logger=self.logger,
         )
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "League(%s, %s)" % (
             self.league_id,
             self.year,
         )
 
-    def _fetch_league(self, SettingsClass=BaseSettings):
+    def _fetch_league(
+        self, SettingsClass: Type[BaseSettings] = BaseSettings
+    ) -> Dict[str, Any]:
         data = self.espn_request.get_league()
-        self.currentMatchupPeriod = data["status"]["currentMatchupPeriod"]
-        self.scoringPeriodId = data["scoringPeriodId"]
-        self.firstScoringPeriod = data["status"]["firstScoringPeriod"]
-        self.finalScoringPeriod = data["status"]["finalScoringPeriod"]
-        self.previousSeasons = [
+        self.currentMatchupPeriod: int = data["status"]["currentMatchupPeriod"]
+        self.scoringPeriodId: int = data["scoringPeriodId"]
+        self.firstScoringPeriod: int = data["status"]["firstScoringPeriod"]
+        self.finalScoringPeriod: int = data["status"]["finalScoringPeriod"]
+        self.previousSeasons: List[int] = [
             year for year in data["status"]["previousSeasons"] if year < self.year
         ]
+        self.current_week: int
         if self.year < 2018:
             self.current_week = data["scoringPeriodId"]
         else:
@@ -68,11 +82,11 @@ class BaseLeague(ABC):
                 if self.scoringPeriodId <= data["status"]["finalScoringPeriod"]
                 else data["status"]["finalScoringPeriod"]
             )
-        self.settings = SettingsClass(data["settings"])
+        self.settings: BaseSettings = SettingsClass(data["settings"])
         self.members = data.get("members", [])
         return data
 
-    def _fetch_draft(self):
+    def _fetch_draft(self) -> None:
         """Creates list of Pick objects from the leagues draft"""
         data = self.espn_request.get_league_draft()
         # Start fresh so calling this again (e.g. refresh_draft) doesn't duplicate picks
@@ -106,7 +120,12 @@ class BaseLeague(ABC):
                 )
             )
 
-    def _fetch_teams(self, data, TeamClass, pro_schedule=None):
+    def _fetch_teams(
+        self,
+        data: Dict[str, Any],
+        TeamClass: Callable[..., Any],
+        pro_schedule: Optional[Dict[int, Any]] = None,
+    ) -> None:
         """Fetch teams in league"""
         self.teams = []
         teams = data["teams"]
@@ -114,7 +133,7 @@ class BaseLeague(ABC):
         seasonId = data["seasonId"]
         members = data.get("members", [])
 
-        team_roster = {}
+        team_roster: Dict[int, Dict[str, Any]] = {}
         for team in data["teams"]:
             team_roster[team["id"]] = team.get("roster", {})
 
@@ -139,7 +158,7 @@ class BaseLeague(ABC):
         # sort by team ID
         self.teams = sorted(self.teams, key=lambda x: x.team_id, reverse=False)
 
-    def _fetch_players(self):
+    def _fetch_players(self) -> None:
         data = self.espn_request.get_pro_players()
         # Map all player id's to player name
         for player in data:
@@ -149,11 +168,13 @@ class BaseLeague(ABC):
             if player["fullName"] not in self.player_map:
                 self.player_map[player["fullName"]] = player["id"]
 
-    def _get_pro_schedule(self, scoringPeriodId: Optional[int] = None):
+    def _get_pro_schedule(
+        self, scoringPeriodId: Optional[int] = None
+    ) -> Dict[int, Tuple[int, int]]:
         data = self.espn_request.get_pro_schedule()
 
         pro_teams = data["settings"]["proTeams"]
-        pro_team_schedule = {}
+        pro_team_schedule: Dict[int, Tuple[int, int]] = {}
 
         for team in pro_teams:
             pro_game = team.get("proGamesByScoringPeriod", {})
@@ -169,19 +190,20 @@ class BaseLeague(ABC):
                 )
         return pro_team_schedule
 
-    def _get_all_pro_schedule(self):
+    def _get_all_pro_schedule(self) -> Dict[int, Dict[str, Any]]:
         data = self.espn_request.get_pro_schedule()
 
         pro_teams = data.get("settings", {}).get("proTeams", {})
-        pro_team_schedule = {}
+        pro_team_schedule: Dict[int, Dict[str, Any]] = {}
 
         for team in pro_teams:
             pro_game = team.get("proGamesByScoringPeriod", {})
             pro_team_schedule[team["id"]] = pro_game
         return pro_team_schedule
 
-    def _get_offers(self, week: Optional[int] = None):
+    def _get_offers(self, week: Optional[int] = None) -> List[Dict[str, Any]]:
         """Returns a list of free agent auction bids"""
+        bids: List[Dict[str, Any]]
         if week is None:
             bids = []
             for week in range(0, self.finalScoringPeriod + 1):
@@ -196,7 +218,7 @@ class BaseLeague(ABC):
 
         return bids
 
-    def standings(self) -> List:
+    def standings(self) -> List[Any]:
         standings = sorted(
             self.teams,
             key=lambda x: x.final_standing if x.final_standing != 0 else x.standing,
@@ -210,8 +232,8 @@ class BaseLeague(ABC):
                 return team
         return None
 
-    def _roster_player_ids(self):
-        ids = set()
+    def _roster_player_ids(self) -> Set[int]:
+        ids: Set[int] = set()
         for team in self.teams:
             for player in getattr(team, "roster", []) or []:
                 player_id = getattr(player, "playerId", None)
@@ -220,7 +242,7 @@ class BaseLeague(ABC):
         return ids
 
     @staticmethod
-    def _roster_entry_player_id(entry):
+    def _roster_entry_player_id(entry: Any) -> Optional[int]:
         if not isinstance(entry, dict):
             return None
         player_id = entry.get("playerId")
@@ -238,7 +260,7 @@ class BaseLeague(ABC):
                     return player_id
         return None
 
-    def _scoring_period_roster_ids(self, scoring_period):
+    def _scoring_period_roster_ids(self, scoring_period: int) -> Set[int]:
         """Player ids on every team roster for a week, without mutating self.teams."""
         data = self.espn_request.league_get(
             params={
@@ -246,7 +268,7 @@ class BaseLeague(ABC):
                 "scoringPeriodId": scoring_period,
             }
         )
-        ids = set()
+        ids: Set[int] = set()
         teams = data.get("teams") if isinstance(data, dict) else None
         for team in teams or []:
             roster = team.get("roster") if isinstance(team, dict) else None
@@ -257,7 +279,12 @@ class BaseLeague(ABC):
                     ids.add(player_id)
         return ids
 
-    def _trade_fill_player_ids(self, scoring_period, player_ids=None, fill_from="week"):
+    def _trade_fill_player_ids(
+        self,
+        scoring_period: int,
+        player_ids: Optional[Iterable[int]] = None,
+        fill_from: Optional[str] = "week",
+    ) -> Set[int]:
         if player_ids is not None:
             return {
                 player_id
@@ -275,14 +302,14 @@ class BaseLeague(ABC):
 
     def _fill_trade_accept_from_player_cards(
         self,
-        transactions,
-        scoring_period,
-        types,
-        fill_trade_items=False,
-        player_ids=None,
-        fill_from="week",
-        player_class=None,
-    ):
+        transactions: List[Any],
+        scoring_period: int,
+        types: Collection[str],
+        fill_trade_items: bool = False,
+        player_ids: Optional[Iterable[int]] = None,
+        fill_from: Optional[str] = "week",
+        player_class: Optional[Callable[..., Any]] = None,
+    ) -> List[Any]:
         """mTransactions2 omits player lists on other teams' executed trades.
 
         When fill_trade_items is True, cards ids from fill_from ('week',
@@ -300,7 +327,7 @@ class BaseLeague(ABC):
         if not empty_trades:
             return transactions
         ids = self._trade_fill_player_ids(scoring_period, player_ids, fill_from)
-        players = []
+        players: List[Any] = []
         for batch in chunked(sorted(ids), PLAYER_CARD_BATCH):
             data = self.espn_request.get_player_card(
                 batch, getattr(self, "finalScoringPeriod", scoring_period)
