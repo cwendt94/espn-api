@@ -2,6 +2,7 @@ from unittest import TestCase, mock
 from espn_api.basketball.league import League
 from espn_api.basketball.team import Team
 from espn_api.basketball.matchup import Matchup
+from espn_api.basketball.box_score import H2HCategoryBoxScore
 from tests.basketball.unit.test_player import _make_player_data
 
 
@@ -481,3 +482,57 @@ class LeagueTest(TestCase):
 
             self.assertIsNone(league.player_info(playerId=1001))
             league.espn_request.get_player_card.assert_called_once_with([1001], 20)
+
+    def test_league_box_scores_finds_matchup_period_for_scoring_period(self):
+        """Test a scoring period is matched to its matchup period"""
+        with mock.patch(
+            "espn_api.basketball.league.BaseLeague.__init__", return_value=None
+        ):
+            league = League(411647, 2023, fetch_league=False)
+            league.year = 2023
+            league.currentMatchupPeriod = 5
+            league.current_week = 8
+            league.matchup_ids = {3: ["5", "6"], 4: ["7"]}
+            league.pro_schedule = {}
+            league.teams = []
+            league.BoxScoreClass = mock.Mock()
+            league.espn_request = mock.MagicMock()
+            league.espn_request.league_get.return_value = {"schedule": []}
+
+            result = league.box_scores(scoring_period=6)
+
+            self.assertEqual(result, [])
+            call = league.espn_request.league_get.call_args
+            self.assertEqual(call.kwargs["params"]["scoringPeriodId"], 6)
+            self.assertIn('"value": [3]', call.kwargs["headers"]["x-fantasy-filter"])
+
+    def test_league_fetch_league_loads_teams_draft_and_box_score_class(self):
+        """Test fetch_league wires up teams, draft and the box score class"""
+        with mock.patch(
+            "espn_api.basketball.league.BaseLeague.__init__", return_value=None
+        ):
+            league = League(411647, 2023, fetch_league=False)
+        league.settings = mock.Mock(scoring_type="H2H_CATEGORY", division_map={})
+        league.teams = []
+        data = {"schedule": []}
+
+        with mock.patch(
+            "espn_api.basketball.league.BaseLeague._fetch_league", return_value=data
+        ) as base_fetch, mock.patch(
+            "espn_api.basketball.league.BaseLeague._fetch_players"
+        ) as fetch_players, mock.patch(
+            "espn_api.basketball.league.BaseLeague._fetch_teams"
+        ) as base_teams, mock.patch(
+            "espn_api.basketball.league.BaseLeague._fetch_draft"
+        ) as fetch_draft, mock.patch(
+            "espn_api.basketball.league.BaseLeague._get_all_pro_schedule",
+            return_value={},
+        ):
+            league.fetch_league()
+
+        base_fetch.assert_called_once()
+        fetch_players.assert_called_once()
+        base_teams.assert_called_once_with(data, TeamClass=Team, pro_schedule={})
+        fetch_draft.assert_called_once()
+        self.assertEqual(league.matchup_ids, {})
+        self.assertIs(league.BoxScoreClass, H2HCategoryBoxScore)

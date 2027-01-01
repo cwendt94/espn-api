@@ -1,4 +1,6 @@
 from abc import ABC
+from typing import Any, Callable, Dict, List, Tuple
+
 from .constant import STATS_MAP
 
 from .box_player import BoxPlayer
@@ -7,18 +9,26 @@ from .box_player import BoxPlayer
 class BoxScore(ABC):
     """ """
 
-    def __init__(self, data, scoring_period):
-        self.winner = data.get("winner", "UNDECIDED")
-        self.home_team = data.get("home", {}).get("teamId", 0)
-        self.away_team = data.get("away", {}).get("teamId", 0)
-        self.scoring_period = scoring_period
+    def __init__(self, data: Dict[str, Any], scoring_period: int) -> None:
+        self.winner: str = data.get("winner", "UNDECIDED")
+        # Team objects once the League links them (team ids, or 0 for a bye)
+        self.home_team: Any = data.get("home", {}).get("teamId", 0)
+        self.away_team: Any = data.get("away", {}).get("teamId", 0)
+        self.scoring_period: int = scoring_period
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         away_team = self.away_team or "BYE"
         home_team = self.home_team or "BYE"
         return f"Box Score({away_team} at {home_team})"
 
-    def _get_player_lineup(self, team, data, pro_schedule, by_matchup, year):
+    def _get_player_lineup(
+        self,
+        team: str,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Any],
+        by_matchup: bool,
+        year: int,
+    ) -> List[BoxPlayer]:
         if team not in data:
             return []
 
@@ -35,7 +45,14 @@ class BoxScore(ABC):
 
 
 class H2HPointsBoxScore(BoxScore):
-    def __init__(self, data, pro_schedule, by_matchup, year, scoring_period=0):
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Any],
+        by_matchup: bool,
+        year: int,
+        scoring_period: int = 0,
+    ) -> None:
         super().__init__(data, scoring_period)
 
         self.home_score, self.home_projected, self.home_lineup = self._get_team_data(
@@ -46,11 +63,18 @@ class H2HPointsBoxScore(BoxScore):
             "away", data, pro_schedule, by_matchup, year
         )
 
-    def _get_team_data(self, team, data, pro_schedule, by_matchup, year):
+    def _get_team_data(
+        self,
+        team: str,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Any],
+        by_matchup: bool,
+        year: int,
+    ) -> Tuple[float, float, List[BoxPlayer]]:
         if team not in data:
             return (0, -1, [])
 
-        team_projected = -1
+        team_projected: float = -1
         roster_key = (
             "rosterForMatchupPeriod" if by_matchup else "rosterForCurrentScoringPeriod"
         )
@@ -66,7 +90,14 @@ class H2HPointsBoxScore(BoxScore):
 
 
 class H2HCategoryBoxScore(BoxScore):
-    def __init__(self, data, pro_schedule, by_matchup, year, scoring_period=0):
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Any],
+        by_matchup: bool,
+        year: int,
+        scoring_period: int = 0,
+    ) -> None:
         super().__init__(data, scoring_period)
 
         (
@@ -85,7 +116,14 @@ class H2HCategoryBoxScore(BoxScore):
             self.away_lineup,
         ) = self._get_team_data("away", data, pro_schedule, by_matchup, year)
 
-    def _get_team_data(self, team, data, pro_schedule, by_matchup, year):
+    def _get_team_data(
+        self,
+        team: str,
+        data: Dict[str, Any],
+        pro_schedule: Dict[int, Any],
+        by_matchup: bool,
+        year: int,
+    ) -> Tuple[int, int, int, Dict[str, Dict[str, Any]], List[BoxPlayer]]:
         if team not in data:
             return (0, 0, 0, {}, [])
         cumulative_score = data[team].get("cumulativeScore", {})
@@ -93,7 +131,7 @@ class H2HCategoryBoxScore(BoxScore):
         team_ties = cumulative_score.get("ties", 0)
         team_losses = cumulative_score.get("losses", 0)
 
-        team_stats = {}
+        team_stats: Dict[str, Dict[str, Any]] = {}
         for stat_key, stat_dict in cumulative_score.get("scoreByStat", {}).items():
             team_stats[STATS_MAP.get(stat_key, stat_key)] = {
                 "value": stat_dict["score"],
@@ -106,11 +144,11 @@ class H2HCategoryBoxScore(BoxScore):
 
 
 # helper function to get correct box score class
-ScoringType = {
+ScoringType: Dict[str, Callable[..., BoxScore]] = {
     "H2H_POINTS": H2HPointsBoxScore,
     "H2H_CATEGORY": H2HCategoryBoxScore,
     "H2H_MOST_CATEGORIES": H2HCategoryBoxScore,
 }
-get_box_scoring_type_class = lambda scoring_type: ScoringType.get(
-    scoring_type, H2HPointsBoxScore
+get_box_scoring_type_class: Callable[[Any], Callable[..., BoxScore]] = (
+    lambda scoring_type: ScoringType.get(scoring_type, H2HPointsBoxScore)
 )
