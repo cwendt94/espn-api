@@ -3,7 +3,11 @@ from unittest import TestCase, mock
 
 from espn_api.baseball import League
 from espn_api.baseball.activity import Activity
-from espn_api.baseball.box_score import RotoBoxScore
+from espn_api.baseball.box_score import (
+    H2HCategoryBoxScore,
+    H2HPointsBoxScore,
+    RotoBoxScore,
+)
 from espn_api.baseball.matchup import Matchup
 from espn_api.baseball.player import Player
 from espn_api.baseball.constant import POSITION_MAP
@@ -304,6 +308,57 @@ def _make_roto_schedule_entry(team_ids=(1, 2), matchup_period=1):
         for i, tid in enumerate(team_ids)
     ]
     return {"matchupPeriodId": matchup_period, "teams": teams}
+
+
+class ScoringClassTest(TestCase):
+    def setUp(self):
+        with mock.patch.object(League, "fetch_league"):
+            self.league = League(league_id=1, year=2021)
+
+    def test_scoring_types_map_to_box_score_classes(self):
+        cases = {
+            "H2H_CATEGORY": H2HCategoryBoxScore,
+            "H2H_MOST_CATEGORIES": H2HCategoryBoxScore,
+            "H2H_POINTS": H2HPointsBoxScore,
+            "ROTO": RotoBoxScore,
+            "TOTAL_SEASON_POINTS": H2HPointsBoxScore,
+            None: H2HPointsBoxScore,
+        }
+        for scoring_type, expected in cases.items():
+            with self.subTest(scoring_type=scoring_type):
+                self.assertIs(self.league._set_scoring_class(scoring_type), expected)
+
+    @mock.patch("espn_api.baseball.league.League._get_pro_schedule", return_value={})
+    @mock.patch.object(EspnFantasyRequests, "league_get")
+    def test_most_categories_box_scores(self, mock_get, mock_pro):
+        self.league.currentMatchupPeriod = 1
+        self.league.current_week = 1
+        self.league.scoring_type = "H2H_MOST_CATEGORIES"
+        self.league._box_score_class = self.league._set_scoring_class(
+            self.league.scoring_type
+        )
+        self.league.teams = []
+
+        def side(team_id, wins):
+            return {
+                "teamId": team_id,
+                "cumulativeScore": {
+                    "wins": wins,
+                    "losses": 6 - wins,
+                    "ties": 0,
+                    "scoreByStat": {"5": {"score": 10.0, "result": "WIN"}},
+                },
+            }
+
+        mock_get.return_value = {
+            "schedule": [{"winner": "HOME", "home": side(1, 4), "away": side(2, 2)}]
+        }
+        result = self.league.box_scores()
+
+        self.assertEqual(len(result), 1)
+        self.assertIsInstance(result[0], H2HCategoryBoxScore)
+        self.assertEqual(result[0].home_wins, 4)
+        self.assertEqual(result[0].away_losses, 4)
 
 
 class BoxScoresRotoTest(TestCase):

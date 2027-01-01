@@ -20,6 +20,7 @@ class League(BaseLeague):
 
     ScoreTypes = {
         "H2H_CATEGORY": H2HCategoryBoxScore,
+        "H2H_MOST_CATEGORIES": H2HCategoryBoxScore,
         "H2H_POINTS": H2HPointsBoxScore,
         "ROTO": RotoBoxScore,
     }
@@ -43,7 +44,7 @@ class League(BaseLeague):
         )
 
         self._set_scoring_class = lambda scoring_type: League.ScoreTypes.get(
-            scoring_type, BoxScore
+            scoring_type, H2HPointsBoxScore
         )
 
         self.scoring_type = None
@@ -247,10 +248,12 @@ class League(BaseLeague):
 
         The concrete type depends on the league's scoring_type:
         - H2H_CATEGORY → H2HCategoryBoxScore (home/away with category results)
+        - H2H_MOST_CATEGORIES → H2HCategoryBoxScore
         - H2H_POINTS   → H2HPointsBoxScore   (home/away with point totals)
         - ROTO         → RotoBoxScore        (no home/away — callers iterate
                                               the .teams list instead)
-        All three inherit from BoxScore.
+        - any other type (e.g. TOTAL_SEASON_POINTS) → H2HPointsBoxScore
+        All of them inherit from BoxScore.
         """
         if self.year < 2019:
             raise Exception("Cant use box score before 2019")
