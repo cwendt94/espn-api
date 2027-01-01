@@ -1,13 +1,15 @@
+from typing import Any, Dict, List, Optional
+
 from espn_api.utils.utils import json_parsing
 from .constant import POSITION_MAP, STATS_MAP, PRO_TEAM_MAP, STATS_IDENTIFIER
 
 
 class Player(object):
 
-    def __init__(self, data):
-        self.name = json_parsing(data, "fullName")
-        self.playerId = json_parsing(data, "id")
-        self.position = POSITION_MAP.get(
+    def __init__(self, data: Dict[str, Any]) -> None:
+        self.name: str = json_parsing(data, "fullName")
+        self.playerId: int = json_parsing(data, "id")
+        self.position: str = POSITION_MAP.get(
             (
                 json_parsing(data, "defaultPositionId") - 1
                 if json_parsing(data, "defaultPositionId")
@@ -16,14 +18,17 @@ class Player(object):
             ),
             "",
         )
-        self.lineupSlot = POSITION_MAP.get(data.get("lineupSlotId"), "")
-        self.eligibleSlots = [
+        self.lineupSlot: str = POSITION_MAP.get(data.get("lineupSlotId"), "")
+        self.eligibleSlots: List[str] = [
             POSITION_MAP.get(pos, "") for pos in json_parsing(data, "eligibleSlots")
         ]
-        self.acquisitionType = json_parsing(data, "acquisitionType")
-        self.proTeam = PRO_TEAM_MAP.get(json_parsing(data, "proTeamId"), "Unknown Team")
-        self.injuryStatus = json_parsing(data, "injuryStatus")
-        self.stats = {}
+        self.acquisitionType: str = json_parsing(data, "acquisitionType")
+        self.proTeam: str = PRO_TEAM_MAP.get(
+            json_parsing(data, "proTeamId"), "Unknown Team"
+        )
+        self.injuryStatus: str = json_parsing(data, "injuryStatus")
+        # Stats by split name (for example "Total 2021"), with a "total" dict
+        self.stats: Dict[str, Dict[str, Optional[Dict[str, Any]]]] = {}
 
         """
         Options
@@ -37,7 +42,7 @@ class Player(object):
         """
         player = data.get("playerPoolEntry", {}).get("player") or data["player"]
         self.injuryStatus = player.get("injuryStatus", self.injuryStatus)
-        self.injured = player.get("injured", False)
+        self.injured: bool = player.get("injured", False)
 
         for split in player.get("stats", []):
             if split.get("stats"):
@@ -55,7 +60,7 @@ class Player(object):
                 else:
                     self.stats[stat_key]["total"] = None
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "Player(%s)" % (self.name,)
 
 

@@ -2,9 +2,10 @@ import datetime
 import time
 import json
 import math
-from typing import List, Tuple, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Type, Union
 
 from ..base_league import BaseLeague
+from ..base_settings import BaseSettings
 from .team import Team
 from .player import Player
 from .matchup import Matchup
@@ -21,11 +22,11 @@ class League(BaseLeague):
         self,
         league_id: int,
         year: int,
-        espn_s2=None,
-        swid=None,
-        fetch_league=True,
-        debug=False,
-    ):
+        espn_s2: Optional[str] = None,
+        swid: Optional[str] = None,
+        fetch_league: bool = True,
+        debug: bool = False,
+    ) -> None:
         super().__init__(
             league_id=league_id,
             year=year,
@@ -38,19 +39,22 @@ class League(BaseLeague):
         if fetch_league:
             self.fetch_league()
 
-    def fetch_league(self):
+    def fetch_league(self) -> None:
         data = self._fetch_league()
         self._fetch_teams(data)
         super()._fetch_draft()
 
-    def _fetch_league(self):
-        data = super()._fetch_league()
+    def _fetch_league(
+        self, SettingsClass: Type[BaseSettings] = BaseSettings
+    ) -> Dict[str, Any]:
+        data = super()._fetch_league(SettingsClass)
         self._fetch_players()
         self._map_matchup_ids(data["schedule"])
         return data
 
-    def _map_matchup_ids(self, schedule):
-        self.matchup_ids = {}
+    def _map_matchup_ids(self, schedule: List[Dict[str, Any]]) -> None:
+        # Scoring period ids (as strings) in each matchup period
+        self.matchup_ids: Dict[Any, List[str]] = {}
         for match in schedule:
             matchup_period = match.get("matchupPeriodId")
             scoring_periods = (
@@ -64,7 +68,9 @@ class League(BaseLeague):
                         set(self.matchup_ids[matchup_period] + list(scoring_periods))
                     )
 
-    def _fetch_teams(self, data):
+    # Always builds this sport's Team class, so it takes only the league data,
+    # unlike BaseLeague's.
+    def _fetch_teams(self, data: Dict[str, Any]) -> None:  # type: ignore[override]
         """Fetch teams in league"""
         super()._fetch_teams(data, TeamClass=Team)
 
@@ -160,7 +166,7 @@ class League(BaseLeague):
         if not week:
             week = self.current_week
 
-        slot_filter = []
+        slot_filter: List[int] = []
         if position and position in POSITION_MAP:
             slot_filter = [POSITION_MAP[position]]
         if position_id:
@@ -201,7 +207,8 @@ class League(BaseLeague):
             raise Exception("Cant use box score before 2019")
 
         matchup_id = self.currentMatchupPeriod
-        scoring_id = self.current_week
+        # An int, or a str when read back from matchup_ids
+        scoring_id: Union[int, str] = self.current_week
         if matchup_period and scoring_period:
             matchup_id = matchup_period
             scoring_id = scoring_period
@@ -212,11 +219,11 @@ class League(BaseLeague):
                 if matchup_period in self.matchup_ids
                 else 1
             )
-        elif scoring_period and scoring_period <= scoring_id:
+        elif scoring_period and scoring_period <= self.current_week:
             scoring_id = scoring_period
-            for matchup in self.matchup_ids.keys():
-                if str(scoring_id) in self.matchup_ids[matchup]:
-                    matchup_id = matchup
+            for period in self.matchup_ids.keys():
+                if str(scoring_id) in self.matchup_ids[period]:
+                    matchup_id = period
                     break
 
         params = {

@@ -10,6 +10,7 @@ from typing import (
     Set,
     Tuple,
     Type,
+    Union,
 )
 
 from .base_settings import BaseSettings
@@ -169,7 +170,7 @@ class BaseLeague(ABC):
                 self.player_map[player["fullName"]] = player["id"]
 
     def _get_pro_schedule(
-        self, scoringPeriodId: Optional[int] = None
+        self, scoringPeriodId: Optional[Union[int, str]] = None
     ) -> Dict[int, Tuple[int, int]]:
         data = self.espn_request.get_pro_schedule()
 

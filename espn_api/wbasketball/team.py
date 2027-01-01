@@ -1,3 +1,5 @@
+from typing import Any, Dict, List, Optional
+
 from .player import Player
 from .matchup import Matchup
 from .constant import STATS_MAP
@@ -6,27 +8,36 @@ from .constant import STATS_MAP
 class Team(object):
     """Teams are part of the league"""
 
-    def __init__(self, data, roster, schedule, year, **kwargs):
-        self.team_id = data["id"]
-        self.team_abbrev = data["abbrev"]
-        self.team_name = data.get("name", "Unknown")
+    def __init__(
+        self,
+        data: Dict[str, Any],
+        roster: Dict[str, Any],
+        schedule: List[Dict[str, Any]],
+        year: int,
+        **kwargs: Any,
+    ) -> None:
+        self.team_id: int = data["id"]
+        self.team_abbrev: str = data["abbrev"]
+        self.team_name: str = data.get("name", "Unknown")
         if self.team_name == "Unknown":
             self.team_name = "%s %s" % (
                 data.get("location", "Unknown"),
                 data.get("nickname", "Unknown"),
             )
-        self.division_id = data["divisionId"]
-        self.division_name = ""  # set by caller
-        self.wins = data["record"]["overall"]["wins"]
-        self.losses = data["record"]["overall"]["losses"]
-        self.ties = data["record"]["overall"]["ties"]
-        self.owner = "None"
-        self.logo_url = ""
-        self.stats = None
-        self.standing = data["playoffSeed"]
-        self.final_standing = data.get("rankFinal") or data.get("rankCalculatedFinal")
-        self.roster = []
-        self.schedule = []
+        self.division_id: int = data["divisionId"]
+        self.division_name: str = ""  # set by caller
+        self.wins: int = data["record"]["overall"]["wins"]
+        self.losses: int = data["record"]["overall"]["losses"]
+        self.ties: int = data["record"]["overall"]["ties"]
+        self.owner: str = "None"
+        self.logo_url: str = ""
+        self.stats: Optional[Dict[str, Any]] = None
+        self.standing: int = data["playoffSeed"]
+        self.final_standing: Optional[int] = data.get("rankFinal") or data.get(
+            "rankCalculatedFinal"
+        )
+        self.roster: List[Player] = []
+        self.schedule: List[Matchup] = []
 
         if "valuesByStat" in data:
             self.stats = {STATS_MAP[i]: j for i, j in data["valuesByStat"].items()}
@@ -35,12 +46,12 @@ class Team(object):
 
         self._fetch_roster(roster, year)
         self._fetch_schedule(schedule)
-        self.owners = kwargs.get("owners", [])
+        self.owners: List[Dict[str, Any]] = kwargs.get("owners", [])
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Team({self.team_name})"
 
-    def _fetch_roster(self, data, year):
+    def _fetch_roster(self, data: Dict[str, Any], year: int) -> None:
         """Fetch teams roster"""
         self.roster.clear()
         roster = data["entries"]
@@ -48,7 +59,7 @@ class Team(object):
         for player in roster:
             self.roster.append(Player(player, year))
 
-    def _fetch_schedule(self, data):
+    def _fetch_schedule(self, data: List[Dict[str, Any]]) -> None:
         """Fetch schedule and scores for team"""
         for match in data:
             if "away" in match.keys():
