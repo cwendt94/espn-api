@@ -2,12 +2,17 @@
 
 Highlights of each release. Full notes, with every pull request and contributor, are on the [GitHub releases page](https://github.com/cwendt94/espn-api/releases).
 
-## 1.0.2 (unreleased)
+## 1.1.0 (unreleased)
 
+- **All sports:** full type hints on every function and model, and the package now ships a `py.typed` marker, so mypy and pyright in your project read them ([#743](https://github.com/cwendt94/espn-api/pull/743), [#745](https://github.com/cwendt94/espn-api/pull/745), [#746](https://github.com/cwendt94/espn-api/pull/746), [#747](https://github.com/cwendt94/espn-api/pull/747), [#748](https://github.com/cwendt94/espn-api/pull/748), [#749](https://github.com/cwendt94/espn-api/pull/749)).
+- **Football:** `refresh()` keeps the football settings, and `refresh_draft()` no longer duplicates picks ([#737](https://github.com/cwendt94/espn-api/pull/737)).
+- **Baseball:** `box_scores()` works for most-categories and season-points leagues instead of raising `TypeError` ([#744](https://github.com/cwendt94/espn-api/pull/744)).
+- **Football and basketball:** `transactions()` rejects any unknown type before calling ESPN; `offers_report()` no longer fails on an unmapped offer status; basketball `nine_cat_averages` no longer fails when ESPN sends no averages ([#751](https://github.com/cwendt94/espn-api/pull/751)).
 - **Football:** `settings.roster_position_limits` maps each limit by its position ID, so leagues where ESPN leaves out or reorders positions get the right limits ([#734](https://github.com/cwendt94/espn-api/pull/734)).
 - **Football:** `settings.position_slot_counts` maps lineup slots by slot ID, fixing slot counts for 2020 and 2021 leagues ([#732](https://github.com/cwendt94/espn-api/pull/732)).
 - **Football:** new `settings.roster_position_limits` ([#723](https://github.com/cwendt94/espn-api/pull/723)).
 - Looser `requests` and `idna` version ranges so espn-api installs alongside more packages ([#733](https://github.com/cwendt94/espn-api/pull/733)).
+- New documentation site at [cwendt94.github.io/espn-api](https://cwendt94.github.io/espn-api/), replacing the wiki ([#736](https://github.com/cwendt94/espn-api/pull/736)).
 
 ## 1.0.1 (2026-10-09)
 
